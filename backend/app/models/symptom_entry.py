@@ -1,6 +1,7 @@
 
 import uuid
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
@@ -13,12 +14,15 @@ from sqlalchemy import (
     SmallInteger,
     UniqueConstraint,
     func,
+    Index,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
+if TYPE_CHECKING:
+    from app.models.user import User
 
 class SymptomEntry(Base):
     __tablename__ = "symptom_entries"
@@ -26,23 +30,23 @@ class SymptomEntry(Base):
     __table_args__ = (
         CheckConstraint(
             "pain_vas BETWEEN 0 AND 10",
-            name="ck_symptom_entries_pain_vas",
+            name="pain_vas",
         ),
         CheckConstraint(
             "morning_stiffness_min BETWEEN 0 AND 1440",
-            name="ck_symptom_entries_stiffness",
+            name="stiffness",
         ),
         CheckConstraint(
             "swollen_joints_selfreport >= 0",
-            name="ck_symptom_entries_swollen_joints",
+            name="swollen_joints",
         ),
         CheckConstraint(
             "painful_joints_selfreport >= 0",
-            name="ck_symptom_entries_painful_joints",
+            name="painful_joints",
         ),
         CheckConstraint(
             "fatigue_vas BETWEEN 0 AND 10",
-            name="ck_symptom_entries_fatigue_vas",
+            name="fatigue_vas",
         ),
         UniqueConstraint(
             "user_id",
@@ -50,6 +54,7 @@ class SymptomEntry(Base):
             name="uq_symptom_entries_user_date",
         ),
     )
+
 
     id: Mapped[int] = mapped_column(
         BigInteger,
@@ -105,3 +110,10 @@ class SymptomEntry(Base):
     )
 
     user: Mapped["User"] = relationship("User")
+
+
+Index(
+    "ix_symptom_entries_user_date_desc",
+    SymptomEntry.user_id,
+    SymptomEntry.entry_date.desc(),
+)

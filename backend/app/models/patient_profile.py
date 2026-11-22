@@ -1,6 +1,7 @@
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -17,6 +18,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 from app.models.enums import Sex
 
+if TYPE_CHECKING:
+    from app.models.user import User
 
 class PatientProfile(Base):
     __tablename__ = "patient_profiles"
@@ -24,7 +27,7 @@ class PatientProfile(Base):
     __table_args__ = (
         CheckConstraint(
             "year_of_birth BETWEEN 1920 AND 2025",
-            name="check_year_of_birth",
+            name="year_of_birth",
         ),
     )
 

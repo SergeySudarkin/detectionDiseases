@@ -1,6 +1,7 @@
 
 import uuid
 from datetime import date, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
@@ -9,12 +10,17 @@ from sqlalchemy import (
     ForeignKey,
     Text,
     UniqueConstraint,
+    Index,
 )
 from sqlalchemy.dialects.postgresql import UUID, ENUM
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.models.enums import IntakeStatus
+
+if TYPE_CHECKING:
+    from app.models.medication import Medication
+    from app.models.user import User
 
 
 class MedicationIntakeLog(Base):
@@ -77,3 +83,10 @@ class MedicationIntakeLog(Base):
     )
 
     user: Mapped["User"] = relationship("User")
+
+
+Index(
+    "ix_medication_intake_user_date",
+    MedicationIntakeLog.user_id,
+    MedicationIntakeLog.scheduled_date,
+)

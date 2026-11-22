@@ -2,7 +2,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
@@ -12,12 +12,16 @@ from sqlalchemy import (
     Numeric,
     Text,
     func,
+    Index
 )
 from sqlalchemy.dialects.postgresql import UUID, JSONB, ENUM
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.models.enums import DataSource
+
+if TYPE_CHECKING:
+    from app.models.user import User
 
 
 class LabResult(Base):
@@ -77,3 +81,10 @@ class LabResult(Base):
     )
 
     user: Mapped["User"] = relationship("User")
+
+
+Index(
+    "ix_lab_results_user_date",
+    LabResult.user_id,
+    LabResult.lab_date,
+)

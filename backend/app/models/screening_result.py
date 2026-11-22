@@ -1,7 +1,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from sqlalchemy import (
     DateTime,
@@ -23,6 +23,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 from app.models.enums import ScreeningLevel
 
+if TYPE_CHECKING:
+    from app.models.screening_session import ScreeningSession
 
 class ScreeningResult(Base):
     __tablename__ = "screening_results"

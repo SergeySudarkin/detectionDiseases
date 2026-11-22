@@ -1,6 +1,7 @@
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, func
 from sqlalchemy.dialects.postgresql import UUID, ENUM
@@ -9,6 +10,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 from app.models.enums import SessionStatus
 
+if TYPE_CHECKING:
+    from app.models.screening_answer import ScreeningAnswer
+    from app.models.screening_result import ScreeningResult
+    from app.models.user import User
 
 class ScreeningSession(Base):
     __tablename__ = "screening_sessions"
