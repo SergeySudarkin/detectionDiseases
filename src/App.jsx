@@ -2,12 +2,14 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MainLayout } from "./components/MainLayout/MainLayout";
 import { HomePage } from "./pages/HomePage/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage/NotFoundPage";
+import { ScrollToAnchor } from "./helper/ScrollToAnchor/ScrollToAnchor";
 import './reset.css'
 import './App.css'
 
 function App() {
     return (
         <BrowserRouter>
+            <ScrollToAnchor />
             <Routes>
                 <Route element={<MainLayout />}>
                     <Route path="/" element={<HomePage />} />

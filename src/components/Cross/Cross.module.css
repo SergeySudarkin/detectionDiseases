@@ -1,0 +1,27 @@
+.mobMenu {
+	height: 100%;
+	flex-grow: 1;
+	display: flex;
+	justify-content: end;
+	align-items: center;
+	flex-wrap: nowrap;
+}
+
+.mobCross {
+	display: flex;
+	padding: 0 15px;
+	position: absolute;
+	top: 13px;
+}
+
+.mobIcon {
+	width: 25px;
+	height: 22px;
+	stroke: var(--text-color);
+	cursor: pointer;
+	transition: stroke 0.3s;
+}
+
+.mobIcon:hover {
+	stroke: var(--color-black);
+}

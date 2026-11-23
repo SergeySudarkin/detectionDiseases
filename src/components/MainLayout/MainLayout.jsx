@@ -1,10 +1,9 @@
-import { Outlet } from "react-router-dom";
 import cls from "./MainLayout.module.css";
+import { Outlet } from "react-router-dom";
 import { Header } from "../Header/Header";
+import { Footer } from "../Footer/Footer";
 
 export const MainLayout = () => {
-    const currentYear = new Date().getFullYear();
-
     return (
         <>
             <div className={cls.mainLayout}>
@@ -15,13 +14,7 @@ export const MainLayout = () => {
                             <Outlet />
                         </div>
                     </main>
-                    <footer className={cls.footer}>
-                        <div className="container">
-                            <p>
-                                Cайт для пациентов по раннему выявлению ревматологических заболеваний | {currentYear}
-                            </p>
-                        </div>
-                    </footer>
+                    <Footer />
                 </div>
             </div>
         </>
