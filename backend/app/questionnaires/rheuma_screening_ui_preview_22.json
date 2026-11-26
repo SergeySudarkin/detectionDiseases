@@ -1,0 +1,322 @@
+{
+  "id": "rheuma_screening_ui_preview_22",
+  "weights_version": "unscored-preview",
+  "status": "ui_preview",
+  "preview": {
+    "clinical_use": false,
+    "scoring_enabled": false,
+    "urgent_routing_enabled": false,
+    "completion_text": "Анкета завершена",
+    "integration_note": "Загружайте этот файл только в интерфейс учебного стенда и проверяйте форму на синтетических ответах. Для отображения используйте blocks[].questions. При завершении покажите completion_text."
+  },
+  "blocks": [
+    {
+      "code": "A",
+      "title": "Суставные симптомы",
+      "questions": [
+        {
+          "code": "A1",
+          "type": "boolean",
+          "text": "Беспокоит ли вас боль или припухлость в суставах?",
+          "required": true
+        },
+        {
+          "code": "A2",
+          "type": "boolean",
+          "text": "Замечали ли вы припухлость суставов пальцев рук или ног?",
+          "required": false
+        },
+        {
+          "code": "A3",
+          "type": "boolean",
+          "text": "Болят или припухают ли у вас одновременно несколько суставов?",
+          "required": false
+        },
+        {
+          "code": "A4",
+          "type": "boolean",
+          "text": "Сохраняются ли у вас боль или припухлость в суставах изо дня в день?",
+          "required": false
+        },
+        {
+          "code": "A5",
+          "type": "boolean",
+          "text": "Бывает ли, что после пробуждения вам трудно двигать суставами?",
+          "required": false
+        },
+        {
+          "code": "A6",
+          "type": "single_choice",
+          "text": "Сколько длится скованность после пробуждения?",
+          "required": true,
+          "options": [
+            {
+              "value": "lt30",
+              "label": "Меньше 30 минут"
+            },
+            {
+              "value": "30-60",
+              "label": "30–60 минут"
+            },
+            {
+              "value": "gt60",
+              "label": "Больше 60 минут"
+            }
+          ]
+        },
+        {
+          "code": "A7",
+          "type": "single_choice",
+          "text": "Становится ли боль в пояснице слабее, когда вы двигаетесь?",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Да"
+            },
+            {
+              "value": "no",
+              "label": "Нет"
+            },
+            {
+              "value": "not_applicable",
+              "label": "У меня нет боли в пояснице"
+            }
+          ]
+        },
+        {
+          "code": "A8",
+          "type": "boolean",
+          "text": "Бывали ли у вас приступы внезапной сильной боли и припухлости сустава у основания большого пальца ноги?",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "Б",
+      "title": "Другие симптомы",
+      "questions": [
+        {
+          "code": "Б1",
+          "type": "boolean",
+          "text": "Чувствуете ли вы сильную усталость даже после отдыха?",
+          "required": false
+        },
+        {
+          "code": "Б2",
+          "type": "boolean",
+          "text": "Появляется ли у вас сыпь после пребывания на солнце?",
+          "required": false
+        },
+        {
+          "code": "Б3",
+          "type": "boolean",
+          "text": "Появляются ли у вас снова и снова язвочки во рту?",
+          "required": false
+        },
+        {
+          "code": "Б4",
+          "type": "boolean",
+          "text": "Стали ли у вас заметно сильнее выпадать волосы?",
+          "required": false
+        },
+        {
+          "code": "Б5",
+          "type": "boolean",
+          "text": "Меняют ли пальцы рук цвет на холоде, например белеют или синеют?",
+          "required": false
+        },
+        {
+          "code": "Б6",
+          "type": "boolean",
+          "text": "Беспокоит ли вас сухость глаз, которая не проходит?",
+          "required": false
+        },
+        {
+          "code": "Б7",
+          "type": "boolean",
+          "text": "Беспокоит ли вас сухость во рту, которая не проходит?",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "V",
+      "title": "Острые симптомы",
+      "questions": [
+        {
+          "code": "В1",
+          "type": "boolean",
+          "text": "Острое воспаление одного сустава с невозможностью движения?",
+          "required": true
+        },
+        {
+          "code": "В2",
+          "type": "boolean",
+          "text": "У вас сейчас повышена температура и есть сустав, который внезапно опух и стал горячим на ощупь?",
+          "required": false
+        },
+        {
+          "code": "В3",
+          "type": "boolean",
+          "text": "Болит ли у вас сейчас глаз, который недавно покраснел?",
+          "required": false
+        },
+        {
+          "code": "В4",
+          "type": "boolean",
+          "text": "Стало ли вам внезапно так трудно дышать, что тяжело говорить целыми фразами?",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "Г",
+      "title": "История здоровья",
+      "questions": [
+        {
+          "code": "Г1",
+          "type": "single_choice",
+          "text": "Ставили ли вашим родителям, братьям, сёстрам или детям диагноз ревматоидного артрита или спондилоартрита?",
+          "required": false,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Да"
+            },
+            {
+              "value": "no",
+              "label": "Нет"
+            },
+            {
+              "value": "unknown",
+              "label": "Не знаю"
+            }
+          ]
+        },
+        {
+          "code": "Г2",
+          "type": "boolean",
+          "text": "Ставил ли вам врач диагноз псориаза?",
+          "required": false
+        },
+        {
+          "code": "Г3",
+          "type": "boolean",
+          "text": "Ставил ли вам врач диагноз болезни Крона или язвенного колита?",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "review": {
+    "reference_question_codes": [
+      "A1",
+      "A6",
+      "В1"
+    ],
+    "proposed_question_codes": [
+      "A2",
+      "A3",
+      "A4",
+      "A5",
+      "A7",
+      "A8",
+      "Б1",
+      "Б2",
+      "Б3",
+      "Б4",
+      "Б5",
+      "Б6",
+      "Б7",
+      "В2",
+      "В3",
+      "В4",
+      "Г1",
+      "Г2",
+      "Г3"
+    ],
+    "proposed_urgent_question_codes": [
+      "В2",
+      "В3",
+      "В4"
+    ],
+    "pending": [
+      "Сверить черновые формулировки и коды с исходной таблицей на 22 вопроса.",
+      "Утвердить варианты ответов, обязательность и периоды наблюдения. Отдельно согласовать пропуск A6 при ответе «нет» на A5 или вариант «Скованности нет».",
+      "Утвердить веса, пороги, список красных флагов и действие по каждому из них. Ссылки ниже обосновывают выбор тем черновика."
+    ],
+    "topic_sources": [
+      {
+        "url": "https://www.nice.org.uk/guidance/ng100/chapter/Recommendations/",
+        "question_codes": [
+          "A2",
+          "A3",
+          "A4"
+        ]
+      },
+      {
+        "url": "https://rheumatology.org/patients/rheumatoid-arthritis",
+        "question_codes": [
+          "A5"
+        ]
+      },
+      {
+        "url": "https://www.nice.org.uk/guidance/ng65/chapter/recommendations",
+        "question_codes": [
+          "A7",
+          "Г1",
+          "Г2",
+          "Г3"
+        ]
+      },
+      {
+        "url": "https://www.nice.org.uk/guidance/ng219/chapter/Rationale-and-impact",
+        "question_codes": [
+          "A8"
+        ]
+      },
+      {
+        "url": "https://www.nhs.uk/conditions/lupus/",
+        "question_codes": [
+          "Б1",
+          "Б2",
+          "Б3",
+          "Б4",
+          "Б5"
+        ]
+      },
+      {
+        "url": "https://www.nhs.uk/conditions/sjogrens-syndrome/",
+        "question_codes": [
+          "Б6",
+          "Б7"
+        ]
+      },
+      {
+        "url": "https://www.nhs.uk/conditions/septic-arthritis/",
+        "question_codes": [
+          "В2"
+        ]
+      },
+      {
+        "url": "https://www.nhs.uk/conditions/uveitis/",
+        "question_codes": [
+          "В3"
+        ]
+      },
+      {
+        "url": "https://www.nhs.uk/symptoms/shortness-of-breath/",
+        "question_codes": [
+          "В4"
+        ]
+      },
+      {
+        "url": "https://ard.bmj.com/content/76/3/491",
+        "question_codes": [
+          "Г1"
+        ]
+      }
+    ]
+  }
+}
