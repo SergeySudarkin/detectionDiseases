@@ -1,6 +1,6 @@
 import cls from "./Footer.module.css";
 import { Link } from "react-router-dom";
-import GitHubIcon from "../../assets/github.svg?react"
+import GitHubIcon from "../../assets/icons/github.svg?react";
 
 export const Footer = () => {
     const currentYear = new Date().getFullYear();
