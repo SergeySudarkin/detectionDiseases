@@ -20,7 +20,7 @@ export const Header = () => {
                     <nav className={cls.menu}>
                         <ul className={cls.menuList}>
                             <li className={cls.menuItem}>
-                                <Link to="/#how-it-works">
+                                <Link to="/#work-id">
                                     Как это работает
                                 </Link>
                             </li>

@@ -77,7 +77,7 @@ main {
 	}
 }
 
-@media (prefers-color-scheme: dark) {
+/* @media (prefers-color-scheme: dark) {
 	:root {
 		--main-bg-color: #23272f;
 		--text-color: #fff;
@@ -88,4 +88,4 @@ main {
 		--card-bg-color: #343a46;
 		--green-color: #219679;
 	}
-}
+} */
