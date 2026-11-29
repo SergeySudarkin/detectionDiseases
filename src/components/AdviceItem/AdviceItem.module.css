@@ -1,0 +1,85 @@
+.accordionItem {
+	border-top: 1px solid var(--text-color);
+	transition: border-top 0.3s ease;
+}
+
+.open.accordionItem {
+	border-top: 1px solid var(--accordion-border-color);
+}
+
+.adviceQuestion {
+	font-size: 26px;
+	line-height: 133%;
+	letter-spacing: -0.03em;
+	cursor: pointer;
+	transition: color 0.2s;
+	padding: 20px 0;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 20px;
+}
+
+.open .adviceQuestion {
+	color: var(--accordion-text-color);
+}
+
+.adviceQuestion::after {
+	content: "+";
+	font-size: 38px;
+	transition: transform 0.2s ease;
+}
+
+.open .adviceQuestion::after {
+	transform: rotate(45deg);
+}
+
+.adviceContent {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows 0.3s ease;
+}
+
+.open .adviceContent {
+	grid-template-rows: 1fr;
+}
+
+.adviceText {
+	font-size: 20px;
+	line-height: 150%;
+	letter-spacing: -0.03em;
+	color: var(--text-color);
+	overflow: hidden;
+	min-height: 0;
+	opacity: 0;
+	transform: translateY(-10px);
+	transition:
+		opacity 0.3s ease,
+		transform 0.3s ease;
+}
+
+.open .adviceText {
+	margin-bottom: 20px;
+	opacity: 0.8;
+	transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+	.adviceQuestion {
+		font-size: 22px;
+	}
+
+	.adviceText {
+		font-size: 18px;
+	}
+}
+
+@media (max-width: 610px) {
+	.adviceQuestion {
+		font-size: 20px;
+	}
+
+	.adviceText {
+		font-size: 16px;
+	}
+}

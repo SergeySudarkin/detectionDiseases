@@ -15,6 +15,9 @@
 	--header-bg-color: #--card-bg-color: #343a46;
 	--green-color: #219679;
 
+	--accordion-text-color: #ffc078;
+	--accordion-border-color: #ffc078;
+
 	font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 	/* line-height: 1.5; */
 	font-weight: 400;
