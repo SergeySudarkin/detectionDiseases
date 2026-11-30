@@ -3,13 +3,14 @@
 	color: var(--color-black);
 }
 
-.wrapper {
+.wrapperDisclaimer,
+.wrapperScreening {
 	max-width: 1000px;
 	min-height: 250px;
 	margin: 0 auto;
 	background-color: var(--card-bg-color);
 	box-shadow: 0 10px 30px rgb(35 52 82 / 15%);
-	color: #253452;
+	color: var(--screening-text-color);
 	border: 1px solid #dce5fa;
 	border-radius: 12px;
 	padding: 25px;
@@ -21,6 +22,90 @@
 	color: var(--text-color);
 	text-align: center;
 	margin-bottom: 80px;
+}
+
+.intro {
+	margin-bottom: 24px;
+}
+
+.introTitle {
+	margin-bottom: 24px;
+	font-size: 24px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.introText {
+	margin-bottom: 12px;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.introNote {
+	color: var(--screening-text-color);
+	opacity: 0.8;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.disclaimer {
+	margin-bottom: 25px;
+	line-height: 1.5;
+}
+
+.wrapperScreening .disclaimer {
+	color: var(--screening-text-color);
+	opacity: 0.8;
+}
+
+.agreementDesc {
+	margin-bottom: 10px;
+	font-weight: 500;
+}
+
+.agreement {
+	display: flex;
+	justify-content: start;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 30px;
+	cursor: pointer;
+}
+
+.agreement input {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	accent-color: var(--form-el-color);
+	cursor: pointer;
+}
+
+.startButton {
+	padding: 14px 28px;
+	border: none;
+	border-radius: 10px;
+	background-color: var(--form-el-color);
+	color: var(--text-color);
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		opacity 0.2s ease;
+}
+
+.startButton:hover:not(:disabled) {
+	background-color: #17785f;
+}
+
+.startButton:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.startButton:focus-visible {
+	outline: 3px solid #253452;
+	outline-offset: 3px;
 }
 
 .progressInfo {
@@ -124,4 +209,20 @@
 .navButton:disabled {
 	opacity: 0.35;
 	cursor: not-allowed;
+}
+
+@media (max-width: 568px) {
+	.introTitle {
+		font-size: 22px;
+	}
+
+	.startButton {
+		width: 100%;
+	}
+}
+
+@media (max-width: 420px) {
+	.introTitle {
+		font-size: 20px;
+	}
 }

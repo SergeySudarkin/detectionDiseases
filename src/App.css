@@ -18,6 +18,10 @@
 	--accordion-text-color: #ffc078;
 	--accordion-border-color: #ffc078;
 
+	--form-el-color: #219679;
+
+	--screening-text-color: #253452;
+
 	font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 	/* line-height: 1.5; */
 	font-weight: 400;
