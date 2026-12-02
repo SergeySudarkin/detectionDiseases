@@ -1,0 +1,150 @@
+import pytest
+
+from app.services.questionnaire_loader import (
+    QuestionnaireLoader,
+)
+from app.services.scoring_engine import (
+    ScoringEngine,
+    ScoringError,
+    IncompleteQuestionnaireError,
+)
+
+
+@pytest.fixture
+def engine():
+    loader = QuestionnaireLoader()
+    loader.load_all()
+
+    questionnaire = loader.get("rheuma_screening_v1")
+    assert questionnaire is not None
+
+    return ScoringEngine(questionnaire)
+
+
+def make_complete_answers(engine, choose_max=False):
+    """Создать синтетические ответы на все вопросы."""
+
+    answers = {}
+
+    for code, question in engine.questions.items():
+        if code in engine.red_flag_question_codes:
+            answers[code] = "no"
+            continue
+
+        if question.type == "boolean":
+            weights = {
+                value: engine.get_answer_weight(code, value)
+                for value in ("yes", "no")
+            }
+
+        else:
+            weights = {
+                option.value: engine.get_answer_weight(
+                    code, option.value
+                )
+                for option in question.options
+            }
+
+        chooser = max if choose_max else min
+        answers[code] = chooser(
+            weights,
+            key=weights.get,
+        )
+
+    return answers
+
+
+def test_answer_weight(engine):
+    assert engine.get_answer_weight("A1", "yes") == 1
+    assert engine.get_answer_weight("A1", "no") == 0
+    assert engine.get_answer_weight("A2", "small") == 2
+
+
+def test_invalid_answer(engine):
+    with pytest.raises(ScoringError):
+        engine.get_answer_weight("A1", "banana")
+
+
+def test_low_level(engine):
+    answers = make_complete_answers(engine)
+
+    result = engine.calculate(
+        answers,
+        require_complete=True,
+    )
+
+    assert result.is_complete is True
+    assert result.level == "low"
+    assert result.red_flag_codes == []
+
+
+def test_medium_level(engine):
+    answers = make_complete_answers(engine)
+
+    answers["A1"] = "yes"
+    answers["A3"] = "yes"
+    answers["A6"] = "gt60"
+
+    result = engine.calculate(
+        answers,
+        require_complete=True,
+    )
+
+    assert result.total_score == 6
+    assert result.level == "medium"
+
+
+def test_high_level(engine):
+    answers = make_complete_answers(
+        engine,
+        choose_max=True,
+    )
+
+    result = engine.calculate(
+        answers,
+        require_complete=True,
+    )
+
+    assert result.total_score >= 11
+    assert result.level == "high"
+
+
+def test_red_flag_priority(engine):
+    # Неполная анкета, но есть красный флаг.
+    result = engine.calculate({
+        "A1": "no",
+        "В1": "yes",
+    })
+
+    assert result.is_complete is False
+    assert result.level == "red_flag"
+    assert result.red_flag_codes == ["В1"]
+
+
+def test_red_flag_remains_after_continuation(engine):
+    result = engine.calculate(
+        {"A1": "yes", "В1": "no"},
+        previous_red_flag_codes={"В1"},
+    )
+
+    assert result.level == "red_flag"
+    assert "В1" in result.red_flag_codes
+
+
+def test_incomplete_questionnaire(engine):
+    result = engine.calculate({"A1": "yes"})
+
+    assert result.is_complete is False
+    assert result.level is None
+    assert len(result.missing_required) > 0
+
+    with pytest.raises(IncompleteQuestionnaireError):
+        engine.calculate(
+            {"A1": "yes"},
+            require_complete=True,
+        )
+
+
+def test_unknown_question(engine):
+    with pytest.raises(ScoringError):
+        engine.calculate({"UNKNOWN": "yes"})

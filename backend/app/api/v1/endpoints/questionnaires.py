@@ -10,6 +10,8 @@ from app.services.answer_validator import (
     AnswerValidator,
     AnswerValidationError,
 )
+from app.schemas.questionnaire_public import PublicQuestionnaire
+from app.services.questionnaire_public import to_public_questionnaire
 
 
 router = APIRouter(
@@ -27,16 +29,16 @@ async def list_questionnaires(
     }
 
 
-@router.get("/{questionnaire_id}")
+
+@router.get(
+    "/{questionnaire_id}",
+    response_model=PublicQuestionnaire,
+)
 async def get_questionnaire(
     questionnaire_id: str,
     loader: QuestionnaireLoaderDep,
 ):
     questionnaire = loader.get(questionnaire_id)
-
-    print("Loader type:", type(loader))
-    print("Questionnaire type:", type(questionnaire))
-    print("Questionnaire ID:", questionnaire_id)
 
     if questionnaire is None:
         raise HTTPException(
@@ -44,22 +46,8 @@ async def get_questionnaire(
             detail="Questionnaire not found",
         )
 
-    # Не отдаём служебные замечания и веса клиенту.
-    public_data = questionnaire.model_dump(
-        exclude={"review"},
-        exclude_none=True,
-    )
+    return to_public_questionnaire(questionnaire)
 
-    for block in public_data["blocks"]:
-        for question in block["questions"]:
-            question.pop("weights", None)
-
-            for option in question.get("options", []):
-                option.pop("weight", None)
-
-    public_data.pop("scoring", None)
-
-    return public_data
 
 
 @router.post(

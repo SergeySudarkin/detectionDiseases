@@ -5,7 +5,7 @@ from app.schemas.questionnaire import (
     Questionnaire,
     Question,
 )
-from app.schemas.screening import ScreeningAnswerInput
+from app.schemas.screening import ScreeningAnswerSave
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class AnswerValidator:
     @staticmethod
     def validate(
         questionnaire: Questionnaire,
-        data: ScreeningAnswerInput,
+        data: ScreeningAnswerSave,
     ) -> ValidatedAnswer:
 
         question = next(

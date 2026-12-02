@@ -28,8 +28,40 @@ class BooleanQuestion(ContractModel):
     type: Literal["boolean"]
     text: str = Field(min_length=1)
     required: bool
-    weights: dict[Literal["yes", "no"], int] | None = None
     red_flag: bool = False
+
+    # Старый формат тестовой анкеты
+    weights: dict[Literal["yes", "no"], int] | None = None
+
+    # Новый формат медицинской анкеты
+    options: list[ChoiceOption] | None = None
+
+    @model_validator(mode="after")
+    def validate_boolean(self):
+        if (self.weights is None) == (self.options is None):
+            raise ValueError(
+                "Specify either weights or options"
+            )
+
+        if self.options is not None:
+            values = [option.value for option in self.options]
+
+            if len(values) != len(set(values)):
+                raise ValueError("Duplicate option values")
+
+            if set(values) != {"yes", "no"}:
+                raise ValueError(
+                    "Boolean options must be yes and no"
+                )
+
+        if self.weights is not None:
+            if (
+                set(self.weights) != {"yes", "no"}
+                or any(weight < 0 for weight in self.weights.values())
+            ):
+                raise ValueError("Invalid boolean weights")
+
+        return self
 
 
 class SingleChoiceQuestion(ContractModel):
@@ -60,9 +92,18 @@ Question = Annotated[
 class QuestionnaireBlock(ContractModel):
     code: str = Field(min_length=1)
     title: str | None = None
+
+    max_score: int | None = Field(
+        default=None,
+        ge=0,
+    )
+
     red_flag: bool = False
     interrupt: bool = False
-    questions: list[Question] = Field(min_length=1)
+
+    questions: list[Question] = Field(
+        min_length=1,
+    )
 
 
 
@@ -124,12 +165,24 @@ class ReviewConfig(ContractModel):
 
 class Questionnaire(ContractModel):
     id: str = Field(min_length=1)
-    weights_version: str = Field(min_length=1, max_length=16)
+    weights_version: str = Field(
+        min_length=1,
+        max_length=16,
+    )
+
+    language: str | None = None
     status: str | None = None
     preview: PreviewConfig | None = None
-    blocks: list[QuestionnaireBlock] = Field(min_length=1)
+
+    blocks: list[QuestionnaireBlock] = Field(
+        min_length=1,
+    )
+
     scoring: ScoringConfig | None = None
+
+    result_texts: dict[str, str] | None = None
     review: ReviewConfig | None = None
+
 
     @model_validator(mode="after")
     def validate_contract(self):
@@ -194,22 +247,37 @@ class Questionnaire(ContractModel):
 
                 for question in block.questions:
                     if isinstance(question, BooleanQuestion):
-                        if (
-                            question.weights is None
-                            or set(question.weights) != {"yes", "no"}
-                            or any(w < 0 for w in question.weights.values())
-                        ):
-                            raise ValueError(
-                                f"Invalid weights: {question.code}"
-                            )
-                    else:
-                        if any(
-                            option.weight is None
-                            for option in question.options
-                        ):
+                        if question.weights is not None:
+                            # Старый формат: weights
+                            weights = list(question.weights.values())
+
+                        elif question.options is not None:
+                            # Новый формат: options[].weight
+                            weights = [
+                                option.weight
+                                for option in question.options
+                            ]
+
+                        else:
                             raise ValueError(
                                 f"Missing weights: {question.code}"
                             )
+
+                    else:
+                        # single_choice
+                        weights = [
+                            option.weight
+                            for option in question.options
+                        ]
+
+                    if any(
+                        weight is None or weight < 0
+                        for weight in weights
+                    ):
+                        raise ValueError(
+                            f"Invalid weights: {question.code}"
+                        )
+
 
             thresholds = self.scoring.thresholds
             low = thresholds["low"]
