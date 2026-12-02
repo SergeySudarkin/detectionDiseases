@@ -64,7 +64,7 @@
 	}
 }
 
-.headerButtons {
+.headerLinks {
 	height: 100%;
 	padding: 0 30px;
 	display: flex;
@@ -73,11 +73,17 @@
 	flex-wrap: nowrap;
 	column-gap: 30px;
 	border-left: 1px solid var(--text-color);
+}
 
-	button {
-		font-weight: 700;
-		text-transform: uppercase;
-	}
+.authLink {
+	color: var(--text-color);
+	font-weight: 700;
+	text-transform: uppercase;
+	transition: color 0.3s;
+}
+
+.authLink:hover {
+	color: var(--color-black);
 }
 
 @media (max-width: 1280px) {
@@ -93,7 +99,7 @@
 
 @media (max-width: 1200px) {
 	.menu,
-	.headerButtons {
+	.headerLinks {
 		display: none;
 	}
 }

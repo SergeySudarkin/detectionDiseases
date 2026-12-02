@@ -1,0 +1,165 @@
+.formWrapper {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.title {
+	margin: 0;
+	color: #253452;
+	font-size: 30px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.label {
+	position: relative;
+	display: block;
+	width: 100%;
+}
+
+.input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 18px 45px 18px 15px;
+	border: 1px solid #dce5fa;
+	border-radius: 10px;
+	outline: none;
+	background-color: #fff;
+	color: #253452;
+	font-size: 15px;
+	transition: border-color 0.2s ease;
+}
+
+.input::placeholder {
+	color: transparent;
+	transition: color 0.2s ease;
+}
+
+.labelText {
+	position: absolute;
+	top: 50%;
+	left: 15px;
+	padding: 0 5px;
+	color: #71809e;
+	font-size: 15px;
+	pointer-events: none;
+	transform: translateY(-50%);
+	transition: 0.2s ease;
+}
+
+.input:focus,
+.input:not(:placeholder-shown) {
+	border-color: #219679;
+}
+
+.input:focus + .labelText,
+.input:not(:placeholder-shown) + .labelText {
+	top: 0;
+	color: #219679;
+	font-size: 12px;
+	background-color: #ebedf0;
+}
+
+.input:focus,
+.input:not(:placeholder-shown) {
+	background-color: #ebedf0;
+}
+
+.input:focus::placeholder {
+	color: #253452;
+	opacity: 0.7;
+}
+
+.passwordToggle {
+	position: absolute;
+	top: 50%;
+	right: 15px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: none;
+	background: none;
+	color: #71809e;
+	cursor: pointer;
+	transform: translateY(-50%);
+}
+
+.passwordToggle:hover {
+	color: #219679;
+}
+
+.passwordToggle:focus-visible {
+	outline: 2px solid #219679;
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+.confirmPasswordWrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.input.inputError,
+.input.inputError:focus {
+	border-color: #dc4545;
+}
+
+.input.inputError + .labelText {
+	color: #dc4545;
+}
+
+.submit {
+	padding: 14px;
+	border: none;
+	border-radius: 10px;
+	background-color: #219679;
+	color: #fff;
+	font-size: 16px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.submit:hover {
+	background-color: #17785f;
+}
+
+.submit:focus-visible,
+.switchButton:focus-visible {
+	outline: 3px solid #253452;
+	outline-offset: 3px;
+}
+
+.switchText {
+	display: flex;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin: 0;
+	color: #71809e;
+	font-size: 14px;
+}
+
+.switchButton {
+	padding: 0;
+	border: none;
+	background: none;
+	color: #219679;
+	font-size: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.switchButton:hover {
+	text-decoration: underline;
+}

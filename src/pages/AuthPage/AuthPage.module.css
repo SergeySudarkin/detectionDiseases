@@ -1,0 +1,46 @@
+.auth {
+	min-height: 80vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 40px 0;
+}
+
+.authWrapper {
+	width: 100%;
+	max-width: 450px;
+	perspective: 1200px;
+}
+
+.card {
+	display: grid;
+	grid-template-columns: 1fr;
+	width: 100%;
+	transform-style: preserve-3d;
+	transition: transform 0.8s ease;
+}
+
+.card.flipped {
+	transform: rotateY(180deg);
+}
+
+.login,
+.register {
+	grid-area: 1 / 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 35px;
+	border-radius: 20px;
+	background-color: #ebedf0;
+	color: #253452;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
+}
+
+.register {
+	transform: rotateY(180deg);
+}

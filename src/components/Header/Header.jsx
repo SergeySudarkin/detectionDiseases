@@ -29,9 +29,9 @@ export const Header = () => {
                             </li>
                         </ul >
                     </nav >
-                    <div className={cls.headerButtons}>
-                        <Button>Войти</Button>
-                        <Button>Зарегистрироваться</Button>
+                    <div className={cls.headerLinks}>
+                        <Link className={cls.authLink} to="/login">Войти</Link>
+                        <Link className={cls.authLink} to="/register">Зарегистрироваться</Link>
                     </div>
                     <Burger isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
                 </div>

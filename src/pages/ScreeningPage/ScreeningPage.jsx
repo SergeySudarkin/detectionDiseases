@@ -2,9 +2,11 @@ import cls from "./ScreeningPage.module.css";
 import quest from "../../json/demo_scale_v1.json";
 import { useState } from "react";
 import { Question } from "../../components/Question/Question";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 export const ScreeningPage = () => {
+    const navigate = useNavigate();
+
     const [isStarted, setIsStarted] = useState(false);
     const [isAgreed, setIsAgreed] = useState(false);
     const [currentBlockIndex, setCurrentBlockIndex] = useState(0);
@@ -36,7 +38,7 @@ export const ScreeningPage = () => {
     if (!isStarted) {
         return (
             <section className={cls.quest}>
-                <h2 className={cls.title}>Анкета</h2>
+                {/* <h2 className={cls.title}>Анкета</h2> */}
                 <div className={cls.wrapperDisclaimer}>
                     <div className={cls.intro}>
                         <h3 className={cls.introTitle}>Перед началом анкетирования</h3>
@@ -65,13 +67,18 @@ export const ScreeningPage = () => {
                                 onChange={(e) => setIsAgreed(e.target.checked)} />
                             <span>Я понимаю, что это не медицинская услуга и не диагноз</span>
                         </label>
-                        <button
-                            className={cls.startButton}
-                            disabled={!isAgreed}
-                            onClick={() => setIsStarted(true)}
-                        >
-                            Начать анкетирование
-                        </button>
+                        <div className={cls.boxButtons}>
+                            <button className={cls.prevButton} onClick={() => navigate(-1)}>
+                                Вернуться назад
+                            </button>
+                            <button
+                                className={cls.startButton}
+                                disabled={!isAgreed}
+                                onClick={() => setIsStarted(true)}
+                            >
+                                Начать анкетирование
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -79,7 +86,7 @@ export const ScreeningPage = () => {
     } else {
         return (
             <section className={cls.quest}>
-                <h2 className={cls.title}>Анкета</h2>
+                {/* <h2 className={cls.title}>Анкета</h2> */}
                 <div className={cls.wrapperScreening}>
                     <div className={cls.progressInfo}>
                         <p className={cls.blocks}>
