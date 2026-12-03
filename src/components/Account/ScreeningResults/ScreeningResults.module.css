@@ -1,0 +1,330 @@
+.results {
+	width: 100%;
+	padding: 25px 30px;
+	background-color: #ebedf0;
+	border-radius: 20px;
+	color: #253452;
+	box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+	margin-bottom: 25px;
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.title svg {
+	color: #219679;
+}
+
+.title h3 {
+	font-size: 20px;
+	font-weight: 600;
+}
+
+/* Последний результат */
+
+.lastResult {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: 25px;
+	padding: 22px;
+	background-color: #fff;
+	border: 1px solid #dce5fa;
+	border-radius: 15px;
+}
+
+.resultInfo,
+.level {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.caption {
+	color: #71809e;
+	font-size: 13px;
+}
+
+.date {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.date svg {
+	color: #219679;
+}
+
+.score {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 90px;
+	padding: 5px 20px;
+	border-left: 1px solid #dce5fa;
+	border-right: 1px solid #dce5fa;
+}
+
+.scoreValue {
+	color: #253452;
+	font-size: 34px;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.scoreLabel {
+	color: #71809e;
+	font-size: 13px;
+}
+
+.level {
+	align-items: flex-start;
+}
+
+/* Общий стиль уровней */
+
+.levelBadge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	width: fit-content;
+	padding: 6px 13px;
+	border-radius: 20px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.low {
+	color: #17785f;
+	background-color: #e3f4ed;
+}
+
+.medium {
+	color: #a56a13;
+	background-color: #fff1d9;
+}
+
+.high {
+	color: #c24136;
+	background-color: #fde8e6;
+}
+
+/* Красные флаги */
+
+.redFlags {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	color: #a61b29;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+.warning {
+	grid-column: 1 / -1;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 15px;
+	color: #8f202b;
+	background-color: #fbdde1;
+	border: 1px solid #f3c2c8;
+	border-radius: 12px;
+}
+
+.warning svg {
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+.warning strong {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 14px;
+}
+
+.warning p {
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.redFlagsBadge {
+	color: #a61b29;
+	background-color: #fbdde1;
+}
+
+/* Пустое состояние */
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 35px 15px;
+	color: #71809e;
+	text-align: center;
+}
+
+.empty svg {
+	margin-bottom: 12px;
+	color: #648f82;
+}
+
+.empty p {
+	margin: 0 0 5px;
+	color: #253452;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.empty span {
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+/* История */
+
+.history {
+	margin-top: 25px;
+}
+
+.history h4 {
+	margin: 0 0 15px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.historyItem {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 15px;
+	padding: 15px 0;
+	border-top: 1px solid #c5d0e2;
+}
+
+.historyInfo,
+.historyRight {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+
+.historyDate {
+	color: #253452;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.historyScore {
+	color: #71809e;
+	font-size: 14px;
+}
+
+.detailsLink {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	color: #71809e;
+	background: transparent;
+	border: none;
+	border-radius: 8px;
+	cursor: pointer;
+	transition:
+		color 0.2s ease,
+		background-color 0.2s ease;
+}
+
+.detailsLink:hover {
+	color: rgb(255, 255, 255, 0.8);
+	background-color: #4f8f7c;
+}
+
+.startLink {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-top: 18px;
+	padding: 14px 28px;
+	color: #fff;
+	background-color: #219679;
+	border-radius: 10px;
+	font-size: 16px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.2s ease;
+}
+
+.startLink:hover {
+	background-color: #17785f;
+}
+
+@media (max-width: 750px) {
+	.lastResult {
+		grid-template-columns: 1fr auto;
+		gap: 20px;
+	}
+
+	.score {
+		grid-column: 2;
+		grid-row: 1;
+		border: none;
+	}
+
+	.level {
+		grid-column: 1 / -1;
+		padding-top: 15px;
+		border-top: 1px solid #dce5fa;
+	}
+
+	.warning {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 500px) {
+	.results {
+		padding: 20px 16px;
+		border-radius: 16px;
+	}
+
+	.title h3 {
+		font-size: 18px;
+	}
+
+	.lastResult {
+		padding: 16px;
+	}
+
+	.historyInfo {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 5px;
+	}
+
+	.historyRight {
+		gap: 5px;
+	}
+
+	.historyDate,
+	.historyScore {
+		font-size: 13px;
+	}
+
+	.redFlagsBadge {
+		font-size: 11px;
+		padding: 6px 9px;
+	}
+}

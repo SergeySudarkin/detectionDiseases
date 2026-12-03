@@ -7,6 +7,7 @@ import { ScreeningPage } from "./pages/ScreeningPage/ScreeningPage";
 import { NotFoundPage } from "./pages/NotFoundPage/NotFoundPage";
 import { ScrollToAnchor } from "./helper/ScrollToAnchor/ScrollToAnchor";
 import { AuthPage } from './pages/AuthPage/AuthPage';
+import { AccountPage } from './pages/AccountPage/AccountPage';
 
 function App() {
     return (
@@ -17,6 +18,7 @@ function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/login" element={<AuthPage />} />
                     <Route path="/register" element={<AuthPage />} />
+                    <Route path="/account" element={<AccountPage />} />
                     <Route path="/screening" element={<ScreeningPage />} />
                     <Route path="*" element={<NotFoundPage />} />
                 </Route>

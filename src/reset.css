@@ -60,6 +60,10 @@ svg {
 	height: auto;
 }
 
+svg {
+	flex-grow: 0;
+}
+
 address {
 	font-style: normal;
 }

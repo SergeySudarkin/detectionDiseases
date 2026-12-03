@@ -18,14 +18,17 @@ export const RegisterForm = ({ onSwitch }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+
         if (password !== confirmPassword) {
             confirmPasswordRef.current?.focus();
         } else {
             e.currentTarget.reset();
+
             setPassword("");
             setConfirmPassword("");
             setShowPassword(false);
             setShowConfirmPassword(false);
+
             navigate("/login");
         }
     };
@@ -108,6 +111,19 @@ export const RegisterForm = ({ onSwitch }) => {
                         </button>
                     </label>
                 </div>
+
+                <label className={cls.consent}>
+                    <input
+                        className={cls.checkbox}
+                        type="checkbox"
+                        name="consent"
+                        required
+                    />
+                    <span>
+                        Я согласен(на) на обработку персональных данных,
+                        включая медицинские данные
+                    </span>
+                </label>
 
                 <button className={cls.submit} type="submit">
                     Зарегистрироваться

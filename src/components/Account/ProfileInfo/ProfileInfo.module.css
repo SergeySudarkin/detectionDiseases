@@ -1,0 +1,227 @@
+.profile {
+	width: 100%;
+	padding: 25px 30px;
+	background-color: var(--card-bg-color);
+	border-radius: 20px;
+	color: var(--screening-text-color);
+	box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 15px;
+	margin-bottom: 25px;
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.title svg {
+	color: #219679;
+	flex-shrink: 0;
+}
+
+.title h3 {
+	white-space: nowrap;
+	font-size: 20px;
+	font-weight: 600;
+}
+
+/* Кнопки */
+
+.editButton,
+.saveButton,
+.cancelButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	gap: 7px;
+	padding: 9px 14px;
+	border: none;
+	border-radius: 9px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease;
+}
+
+.editButton {
+	color: #4f8f7c;
+	background-color: #e8f5f1;
+}
+
+.editButton:hover {
+	color: #fff;
+	background-color: #4f8f7c;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.saveButton {
+	color: #fff;
+	background-color: #219679;
+}
+
+.saveButton:hover {
+	background-color: #17785f;
+}
+
+.cancelButton {
+	color: #71809e;
+	background-color: #e5e9f0;
+}
+
+.cancelButton:hover {
+	color: #253452;
+	background-color: #d5dce8;
+}
+
+/* Информация */
+
+.content {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 20px;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	padding: 16px;
+	background-color: #fff;
+	border: 1px solid #dce5fa;
+	border-radius: 14px;
+}
+
+.icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 42px;
+	height: 42px;
+	color: #219679;
+	background-color: #e8f5f1;
+	border-radius: 12px;
+}
+
+.details {
+	flex: 1;
+	min-width: 0;
+}
+
+.details span {
+	display: block;
+	margin-bottom: 5px;
+	color: #71809e;
+	font-size: 13px;
+}
+
+.details p {
+	margin: 0;
+	color: #253452;
+	font-size: 15px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+/* Поля ввода */
+
+.details input {
+	width: 100%;
+	min-width: 0;
+	padding: 7px 9px;
+	box-sizing: border-box;
+	color: #253452;
+	background-color: #fff;
+	border: 1px solid #c5d0e2;
+	border-radius: 7px;
+	outline: none;
+	font-family: inherit;
+	font-size: 14px;
+	transition: border-color 0.2s ease;
+}
+
+.details input:focus {
+	border-color: #219679;
+}
+
+.details input::placeholder {
+	color: #a0aabe;
+	font-size: 13px;
+}
+
+.error {
+	display: flex;
+	align-items: flex-start;
+	gap: 5px;
+	margin-top: 6px;
+	color: #c24136;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.error svg {
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+
+/* Адаптивность */
+
+@media (max-width: 750px) {
+	.content {
+		grid-template-columns: 1fr;
+		gap: 12px;
+	}
+}
+
+@media (max-width: 570px) {
+	.actions {
+		width: 100%;
+	}
+
+	.title {
+		flex-basis: 100%;
+	}
+}
+
+@media (max-width: 500px) {
+	.profile {
+		padding: 20px 16px;
+		border-radius: 16px;
+	}
+
+	.header {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.title h3 {
+		font-size: 18px;
+	}
+
+	.editButton,
+	.saveButton,
+	.cancelButton {
+		font-size: 12px;
+	}
+
+	.item {
+		padding: 13px;
+	}
+}

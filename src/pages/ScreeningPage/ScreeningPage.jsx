@@ -1,5 +1,6 @@
 import cls from "./ScreeningPage.module.css";
-import quest from "../../json/demo_scale_v1.json";
+import questTest from "../../json/demo_scale_v1.json";
+import quest from "../../json/rheuma_screening_v1.json";
 import { useState } from "react";
 import { Question } from "../../components/Question/Question";
 import { Link, useNavigate } from "react-router-dom";

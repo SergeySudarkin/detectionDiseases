@@ -67,14 +67,14 @@
 	display: flex;
 	justify-content: start;
 	align-items: center;
-	gap: 12px;
+	gap: 10px;
 	margin-bottom: 30px;
 	cursor: pointer;
 }
 
 .agreement input {
-	width: 18px;
-	height: 18px;
+	width: 17px;
+	height: 17px;
 	flex-shrink: 0;
 	accent-color: var(--form-el-color);
 	cursor: pointer;

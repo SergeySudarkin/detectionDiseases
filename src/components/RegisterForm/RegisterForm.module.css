@@ -118,6 +118,29 @@
 	color: #dc4545;
 }
 
+.consent {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: #253452;
+	font-size: 13px;
+	line-height: 1.5;
+	cursor: pointer;
+}
+
+.checkbox {
+	flex-shrink: 0;
+	width: 17px;
+	height: 17px;
+	accent-color: #219679;
+	cursor: pointer;
+}
+
+.checkbox:focus-visible {
+	outline: 2px solid #219679;
+	outline-offset: 3px;
+}
+
 .submit {
 	padding: 14px;
 	border: none;

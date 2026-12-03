@@ -1,0 +1,181 @@
+.medications {
+	width: 100%;
+	padding: 25px 30px;
+	box-sizing: border-box;
+	background-color: #ebedf0;
+	border-radius: 20px;
+	color: #253452;
+	box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 25px;
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.title svg {
+	color: #219679;
+	flex-shrink: 0;
+}
+
+.title h3 {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	min-width: 0;
+	padding: 17px;
+	background-color: #fff;
+	border: 1px solid #c5d0e2;
+	border-radius: 14px;
+}
+
+.medicineIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
+	color: #219679;
+	background-color: #e8f5f1;
+	border-radius: 12px;
+}
+
+.details {
+	flex: 1;
+}
+
+.medicineHeader {
+	display: flex;
+	align-items: center;
+	flex-wrap: nowrap;
+	gap: 10px;
+	margin-bottom: 5px;
+}
+
+.medicineHeader h4 {
+	color: #253452;
+	font-size: 16px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.dosage {
+	padding: 3px 9px;
+	color: #526582;
+	background-color: #eef1f6;
+	border-radius: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.frequency {
+	margin: 0 0 8px;
+	color: #71809e;
+	font-size: 14px;
+	white-space: nowrap;
+}
+
+.reminder {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: #219679;
+	font-size: 13px;
+}
+
+.reminder svg {
+	flex-shrink: 0;
+}
+
+.activeStatus,
+.inactiveStatus {
+	flex-shrink: 0;
+	padding: 6px 10px;
+	border-radius: 8px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.activeStatus {
+	color: #17785f;
+	background-color: #e8f5f1;
+}
+
+.inactiveStatus {
+	color: #71809e;
+	background-color: #eef1f6;
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 35px 15px;
+	color: #71809e;
+	text-align: center;
+}
+
+.empty svg {
+	margin-bottom: 12px;
+	color: #219679;
+}
+
+.empty p {
+	margin: 0 0 5px;
+	color: #253452;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.empty span {
+	font-size: 14px;
+}
+
+@media (max-width: 750px) {
+	.item {
+		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 550px) {
+	.medications {
+		padding: 20px 16px;
+		border-radius: 16px;
+	}
+
+	.title h3 {
+		font-size: 18px;
+	}
+
+	.item {
+		gap: 12px;
+		padding: 13px;
+	}
+
+	.medicineIcon {
+		width: 40px;
+		height: 40px;
+	}
+}
