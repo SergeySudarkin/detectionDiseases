@@ -87,6 +87,17 @@
 	gap: 50px;
 }
 
+.continueButton {
+	margin-left: auto;
+}
+
+.validationMessage {
+	margin: 15px 0;
+	color: #c94b4b;
+	font-size: 15px;
+	font-weight: 500;
+}
+
 .prevButton,
 .startButton {
 	padding: 14px 28px;

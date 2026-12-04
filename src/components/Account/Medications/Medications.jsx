@@ -1,4 +1,3 @@
-
 import cls from "./Medications.module.css";
 import { useState } from "react";
 import {
@@ -8,7 +7,7 @@ import {
     Plus,
     X,
     Pencil,
-    Trash2,
+    Trash2
 } from "lucide-react";
 
 const initialFormData = {
@@ -119,7 +118,7 @@ export const Medications = () => {
             );
         } else {
             const newMedication = {
-                id: Date.now(),
+                id: crypto.randomUUID(),
                 ...formData,
             };
 
@@ -309,8 +308,8 @@ export const Medications = () => {
                                 <button
                                     type="button"
                                     className={`${cls.toggle} ${medication.reminder
-                                            ? cls.toggleActive
-                                            : ""
+                                        ? cls.toggleActive
+                                        : ""
                                         }`}
                                     onClick={() =>
                                         handleReminderToggle(medication.id)
