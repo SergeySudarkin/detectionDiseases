@@ -12,6 +12,7 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+	gap: 15px;
 	margin-bottom: 25px;
 }
 
@@ -31,6 +32,149 @@
 	font-size: 20px;
 	font-weight: 600;
 }
+
+/* Кнопка добавления */
+
+.addButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 9px 14px;
+	color: #fff;
+	background-color: #219679;
+	border: none;
+	border-radius: 9px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.addButton:hover {
+	background-color: #17785f;
+}
+
+/* Форма добавления */
+
+.addForm {
+	margin-bottom: 20px;
+	padding: 20px;
+	background-color: #fff;
+	border: 1px solid #c5d0e2;
+	border-radius: 14px;
+}
+
+.addForm h4 {
+	margin: 0 0 18px;
+	color: #253452;
+	font-size: 17px;
+	font-weight: 600;
+}
+
+.formGrid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 15px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	min-width: 0;
+}
+
+.field span {
+	color: #526582;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.field input {
+	width: 100%;
+	padding: 10px 12px;
+	box-sizing: border-box;
+	color: #253452;
+	background-color: #fff;
+	border: 1px solid #c5d0e2;
+	border-radius: 8px;
+	outline: none;
+	font-family: inherit;
+	font-size: 14px;
+	transition: border-color 0.2s ease;
+}
+
+.field input:focus {
+	border-color: #219679;
+}
+
+.field input::placeholder {
+	color: #a0aabe;
+}
+
+.formReminder {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	width: fit-content;
+	margin-top: 18px;
+	color: #526582;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.formReminder svg {
+	color: #648f82;
+}
+
+.formReminder input {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: #219679;
+	cursor: pointer;
+}
+
+.formActions {
+	display: flex;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+.saveButton,
+.cancelButton {
+	padding: 9px 17px;
+	border: none;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease;
+}
+
+.saveButton {
+	color: #fff;
+	background-color: #219679;
+}
+
+.saveButton:hover {
+	background-color: #17785f;
+}
+
+.cancelButton {
+	color: #71809e;
+	background-color: #eef1f6;
+}
+
+.cancelButton:hover {
+	color: #253452;
+	background-color: #dce3ed;
+}
+
+/* Список препаратов */
 
 .list {
 	display: flex;
@@ -63,6 +207,7 @@
 
 .details {
 	flex: 1;
+	min-width: 0;
 }
 
 .medicineHeader {
@@ -74,6 +219,7 @@
 }
 
 .medicineHeader h4 {
+	margin: 0;
 	color: #253452;
 	font-size: 16px;
 	font-weight: 600;
@@ -109,13 +255,20 @@
 	flex-shrink: 0;
 }
 
+.reminderControl {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-shrink: 0;
+}
+
 .activeStatus,
 .inactiveStatus {
-	flex-shrink: 0;
 	padding: 6px 10px;
 	border-radius: 8px;
 	font-size: 12px;
 	font-weight: 600;
+	white-space: nowrap;
 }
 
 .activeStatus {
@@ -127,6 +280,93 @@
 	color: #71809e;
 	background-color: #eef1f6;
 }
+
+/* Переключатель напоминания */
+
+.toggle {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	width: 42px;
+	height: 24px;
+	padding: 3px;
+	background-color: #c5d0e2;
+	border: none;
+	border-radius: 20px;
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+
+.toggleActive {
+	background-color: #219679;
+}
+
+.toggleCircle {
+	width: 18px;
+	height: 18px;
+	background-color: #fff;
+	border-radius: 50%;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+	transition: transform 0.2s ease;
+}
+
+.toggleActive .toggleCircle {
+	transform: translateX(18px);
+}
+
+.toggle:focus-visible {
+	outline: 2px solid #253452;
+	outline-offset: 3px;
+}
+
+/* Действия с препаратом */
+
+.medicationActions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.editMedication,
+.deleteMedication {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 8px 10px;
+	border: none;
+	border-radius: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease;
+}
+
+.editMedication {
+	color: #17785f;
+	background-color: #e8f5f1;
+}
+
+.editMedication:hover {
+	color: #fff;
+	background-color: #219679;
+}
+
+.deleteMedication {
+	color: #c24136;
+	background-color: #fcebea;
+}
+
+.deleteMedication:hover {
+	color: #fff;
+	background-color: #c24136;
+}
+
+/* Пустой список */
 
 .empty {
 	display: flex;
@@ -153,9 +393,21 @@
 	font-size: 14px;
 }
 
-@media (max-width: 750px) {
+/* Адаптивность */
+
+@media (max-width: 800px) {
 	.item {
 		flex-wrap: wrap;
+	}
+
+	.reminderControl {
+		width: 100%;
+		padding-left: 59px;
+	}
+
+	.medicationActions {
+		width: 100%;
+		padding-left: 59px;
 	}
 }
 
@@ -165,8 +417,22 @@
 		border-radius: 16px;
 	}
 
+	.header {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
 	.title h3 {
 		font-size: 18px;
+	}
+
+	.addForm {
+		padding: 16px;
+	}
+
+	.formGrid {
+		grid-template-columns: 1fr;
+		gap: 12px;
 	}
 
 	.item {
@@ -177,5 +443,14 @@
 	.medicineIcon {
 		width: 40px;
 		height: 40px;
+	}
+
+	.reminderControl,
+	.medicationActions {
+		padding-left: 52px;
+	}
+
+	.medicationActions {
+		flex-wrap: wrap;
 	}
 }

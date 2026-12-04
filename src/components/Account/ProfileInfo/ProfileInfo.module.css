@@ -55,13 +55,12 @@
 }
 
 .editButton {
-	color: #4f8f7c;
-	background-color: #e8f5f1;
+	color: #fff;
+	background-color: #219679;
 }
 
 .editButton:hover {
-	color: #fff;
-	background-color: #4f8f7c;
+	background-color: #17785f;
 }
 
 .actions {
