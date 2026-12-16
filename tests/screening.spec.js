@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import { env } from "node:process";
 import { readFile } from "node:fs/promises";
 
@@ -49,15 +50,21 @@ test("22 ответа, восстановление, потеря ответа �
     await expect(button(page, "Завершить")).toBeEnabled();
     const saved = await (await request.get(path + "/answers", { headers })).json();
     expect(saved.answers).toHaveLength(22);
+    let completions = 0;
     await page.route("**/complete", async route => {
+        completions++;
         const response = await route.fetch();
         expect(response.status()).toBe(200);
         await route.abort();
     });
-    await button(page, "Завершить").click();
+    await button(page, "Завершить").evaluate(node => {
+        node.click();
+        node.click();
+    });
     await expect(page.getByText("Низкий уровень настороженности")).toBeVisible();
     await page.reload();
     const result = await (await request.get(path + "/result", { headers })).json();
+    expect(completions).toBe(1);
     expect(result.total_score).toBe(1);
     await expect(page.getByText(result.result_text)).toBeVisible();
     const pending = page.waitForEvent("download");
@@ -65,6 +72,14 @@ test("22 ответа, восстановление, потеря ответа �
     const pdf = await readFile(await (await pending).path());
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
     expect(pdf.length).toBeGreaterThan(10000);
+    if (env.PDF_TO_TEXT) {
+        const text = execFileSync(env.PDF_TO_TEXT, ["-", "-"], { input: pdf, encoding: "utf8" });
+        expect(text).toContain("Учебный режим");
+        expect(text).toContain("Сумма баллов: " + result.total_score);
+        expect(text).toContain(result.weights_version);
+        expect(text.match(/Ответ:/g)).toHaveLength(22);
+        for (const item of saved.answers) expect(text).toContain(item.question_code + ".");
+    }
     await page.getByText("Пройти анкетирование заново").click();
     await expect(button(page, "Начать анкетирование")).toBeDisabled();
     const other = await start(page);
