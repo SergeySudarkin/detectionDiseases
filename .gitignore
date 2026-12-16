@@ -25,3 +25,11 @@ tz
 *.sln
 *.sw?
 .editorconfig
+
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results/
+playwright-report/
