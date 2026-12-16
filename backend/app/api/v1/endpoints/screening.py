@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import (
     APIRouter,
+    Request,
     Depends,
     HTTPException,
     Security,
@@ -25,13 +26,12 @@ from app.schemas.screening import (
     ScreeningAnswerSave,
     ScreeningAnswerSaved,
     ScreeningAnswersResponse,
-    ScreeningAnswerItem,
 )
-from app.services.answer_validator import AnswerValidationError
+from app.models.access_audit import AccessAudit
+from app.models.enums import AuditAction
 from app.services.scoring_engine import ScoringError
 from app.schemas.screening import ScreeningResultResponse
 from app.services.scoring_engine import IncompleteQuestionnaireError
-from app.services.screening_service import ScreeningResultNotFound
 
 from app.services.screening_pdf_service import (
     generate_screening_pdf,
@@ -54,18 +54,45 @@ DbSession = Annotated[
 guest_bearer = HTTPBearer(
     scheme_name="GuestSessionToken",
     description="Токен гостевой сессии",
+    auto_error=False,
 )
 
-def parse_guest_token(
-    credentials: HTTPAuthorizationCredentials,
-) -> UUID:
+async def guest_access(
+    session_id: UUID,
+    request: Request,
+    response: Response,
+    db: DbSession,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Security(guest_bearer)],
+) -> tuple[UUID, str]:
+    """Record the authorization decision before any answer or result is read."""
+    response.headers["Cache-Control"] = "no-store"
     try:
-        return UUID(credentials.credentials)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid session token",
-        ) from exc
+        token = UUID(credentials.credentials) if credentials else None
+    except ValueError:
+        token = None
+
+    # Commit separately so a rejected request cannot roll back its audit record.
+    async with db.begin():
+        guest = await ScreeningService(db).get_guest_session(session_id, token) if token else None
+        form_id = guest.questionnaire_id if guest else None
+        action = AuditAction.READ if request.method == "GET" else AuditAction.UPDATE
+        if request.url.path.endswith("/report.pdf"):
+            action = AuditAction.EXPORT
+        decision = "allowed" if guest else "denied"
+        db.add(AccessAudit(
+            patient_id=session_id,
+            action=action,
+            object_type=f"guest.{request.scope['route'].name}.{decision}",
+            object_id=str(session_id),
+        ))
+    if not token:
+        raise HTTPException(401, "Invalid session token", headers={"WWW-Authenticate": "Bearer"})
+    if not form_id:
+        raise HTTPException(404, "Session not found")
+    return token, form_id
+
+
+Guest = Annotated[tuple[UUID, str], Depends(guest_access)]
 
 
 @router.post(
@@ -75,12 +102,20 @@ def parse_guest_token(
 )
 async def create_guest_session(
     db: DbSession,
+    loader: QuestionnaireLoaderDep,
+    response: Response,
+    questionnaire_id: str = "rheuma_screening_v1",
 ):
+    response.headers["Cache-Control"] = "no-store"
+    form = loader.get(questionnaire_id)
+    if not form or not form.scoring:
+        raise HTTPException(404, "Questionnaire unavailable")
     service = ScreeningService(db)
-    screening = await service.create_guest_session()
+    screening = await service.create_guest_session(questionnaire_id)
 
     return GuestSessionCreateResponse(
         id=screening.id,
+        questionnaire_id=screening.questionnaire_id,
         session_token=screening.session_token,
         status="in_progress",
     )
@@ -93,18 +128,9 @@ async def create_guest_session(
 async def get_guest_session(
     session_id: UUID,
     db: DbSession,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials,
-        Security(guest_bearer),
-    ],
+    guest: Guest,
 ):
-    try:
-        session_token = UUID(credentials.credentials)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid guest session token",
-        ) from exc
+    session_token, _ = guest
 
     service = ScreeningService(db)
 
@@ -127,12 +153,11 @@ async def get_guest_session(
 
     return ScreeningSessionResponse(
         id=screening.id,
+        questionnaire_id=screening.questionnaire_id,
         status=session_status,
         started_at=screening.started_at,
         completed_at=screening.completed_at,
     )
-
-
 
 
 @router.put(
@@ -145,20 +170,11 @@ async def save_screening_answer(
     data: ScreeningAnswerSave,
     db: DbSession,
     loader: QuestionnaireLoaderDep,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials,
-        Security(guest_bearer),
-    ],
+    guest: Guest,
 ):
-    try:
-        session_token = UUID(credentials.credentials)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=401,
-            detail="Invalid session token",
-        ) from exc
+    session_token, _ = guest
 
-    questionnaire = loader.get("rheuma_screening_v1")
+    questionnaire = loader.get(guest[1])
 
     if questionnaire is None:
         raise HTTPException(
@@ -212,14 +228,11 @@ async def complete_screening_session(
     session_id: UUID,
     db: DbSession,
     loader: QuestionnaireLoaderDep,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials,
-        Security(guest_bearer),
-    ],
+    guest: Guest,
 ):
-    session_token = parse_guest_token(credentials)
+    session_token, _ = guest
 
-    questionnaire = loader.get("rheuma_screening_v1")
+    questionnaire = loader.get(guest[1])
     if questionnaire is None:
         raise HTTPException(
             status_code=503,
@@ -257,7 +270,7 @@ async def complete_screening_session(
     )
 
     return ScreeningResultResponse(
-        result_text=(questionnaire.result_texts or {}).get(level, ""),
+        result_text=(questionnaire.result_texts or {}).get(level, "Результат учебной шкалы."),
         session_id=session_id,
         status="completed",
         total_score=result.total_score,
@@ -276,13 +289,10 @@ async def get_screening_result(
     loader: QuestionnaireLoaderDep,
     session_id: UUID,
     db: DbSession,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials,
-        Security(guest_bearer),
-    ],
+    guest: Guest,
 ):
-    session_token = parse_guest_token(credentials)
-    questionnaire = loader.get("rheuma_screening_v1")
+    session_token, _ = guest
+    questionnaire = loader.get(guest[1])
     if questionnaire is None:
         raise HTTPException(status_code=503, detail="Questionnaire unavailable")
 
@@ -316,7 +326,7 @@ async def get_screening_result(
     )
 
     return ScreeningResultResponse(
-        result_text=(questionnaire.result_texts or {}).get(level, ""),
+        result_text=(questionnaire.result_texts or {}).get(level, "Результат учебной шкалы."),
         session_id=session_id,
         status="completed",
         total_score=result.total_score,
@@ -334,15 +344,12 @@ async def get_screening_result(
 async def get_screening_answers(
     session_id: UUID,
     db: DbSession,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials,
-        Security(guest_bearer),
-    ],
+    guest: Guest,
     response: Response,
 ):
     response.headers["Cache-Control"] = "no-store"
 
-    session_token = parse_guest_token(credentials)
+    session_token, _ = guest
 
     service = ScreeningService(db)
 
@@ -381,14 +388,11 @@ async def download_screening_report(
     session_id: UUID,
     db: DbSession,
     loader: QuestionnaireLoaderDep,
-    credentials: Annotated[
-        HTTPAuthorizationCredentials,
-        Security(guest_bearer),
-    ],
+    guest: Guest,
 ):
-    session_token = parse_guest_token(credentials)
+    session_token, _ = guest
 
-    questionnaire = loader.get("rheuma_screening_v1")
+    questionnaire = loader.get(guest[1])
 
     if questionnaire is None:
         raise HTTPException(

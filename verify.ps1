@@ -14,6 +14,20 @@ try {
     Invoke-ConnectCompose up -d --wait --build
     Invoke-ConnectCompose exec -T api python -m pytest -p no:cacheprovider -q
     Invoke-ConnectCompose run --rm --build --no-deps checks
+    # Verify both authorized and refused guest access in the isolated database.
+    $audit = @'
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM access_audit WHERE object_type = 'guest.get_screening_answers.denied')
+       OR NOT EXISTS (SELECT 1 FROM access_audit WHERE object_type = 'guest.get_screening_answers.allowed')
+       OR NOT EXISTS (SELECT 1 FROM access_audit WHERE object_type = 'guest.download_screening_report.allowed')
+       OR EXISTS (SELECT 1 FROM access_audit a JOIN screening_sessions s ON a.patient_id=s.id
+                  WHERE a.object_id IS DISTINCT FROM s.id::text OR a.actor_user_id IS NOT NULL)
+    THEN RAISE EXCEPTION 'Guest audit verification failed';
+    END IF;
+END $$;
+'@
+    Invoke-ConnectCompose exec -T db psql -U postgres -d detection -v ON_ERROR_STOP=1 -c $audit
 } catch {
     & docker compose -f "$PSScriptRoot/compose.yaml" -p $project logs --tail 25 api migrate web
     throw

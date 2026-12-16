@@ -2,16 +2,21 @@
 import cls from "./ResultsPage.module.css";
 import { Link, Navigate, useOutletContext } from "react-router-dom";
 
+const plural = new Intl.PluralRules("ru");
+function points(value) {
+    return value + " " + ({ one: "балл", few: "балла", many: "баллов" })[plural.select(value)];
+}
+
 export const ResultsPage = () => {
-    const { quest, result, resetScreening, download, busy } = useOutletContext();
-    if (!result) return <Navigate to="/screening" replace />;
+    const { quest, search, result, resetScreening, download, busy } = useOutletContext();
+    if (!result) return <Navigate to={"/screening" + search} replace />;
     const questions = quest.blocks.flatMap(block => block.questions);
 
     const riskLabels = {
         low: "Низкий уровень настороженности",
         medium: "Средний уровень настороженности",
         high: "Высокий уровень настороженности",
-        red_flag: "Требуется срочная медицинская оценка"
+        red_flag: search ? "Тестовый флаг" : "Требуется срочная медицинская оценка"
     };
 
     const riskClasses = {
@@ -34,8 +39,7 @@ export const ResultsPage = () => {
                     </p>
 
                     <p className={cls.score}>
-                        {result.total_score}
-                        <span> баллов</span>
+                        {points(result.total_score)}
                     </p>
                 </div>
 
@@ -47,12 +51,26 @@ export const ResultsPage = () => {
                     <p>{result.result_text}</p>
                 </div>
 
+                <div className={cls.description}>
+                    <h3 className={cls.sectionTitle}>Что повлияло на результат</h3>
+                    <dl className={cls.breakdown}>
+                        {quest.blocks.filter(b => Object.hasOwn(result.block_scores, b.code)).map(block =>
+                            <div key={block.code}>
+                                <dt>{block.title || block.code}</dt>
+                                <dd>{points(result.block_scores[block.code])}</dd>
+                            </div>
+                        )}
+                    </dl>
+                    <p>Версия шкалы — {result.weights_version}</p>
+                </div>
+
                 {result.red_flag_codes.length > 0 && (
                     <div className={cls.redFlags}>
                         <h3 className={cls.sectionTitle}>
                             Обнаруженные красные флаги
                         </h3>
 
+                        <p>Флаги учитывают все ответы «Да» за время прохождения, даже если позже ответ изменён.</p>
                         <ul>
                             {result.red_flag_codes.map((code) => (
                                 <li key={code}>
@@ -81,7 +99,7 @@ export const ResultsPage = () => {
                     </Link>
 
                     <Link
-                        to="/screening"
+                        to={"/screening" + search}
                         className={cls.button}
                         onClick={resetScreening}
                     >

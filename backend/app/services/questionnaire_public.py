@@ -50,6 +50,7 @@ def to_public_questionnaire(
                     type=question.type,
                     text=question.text,
                     required=question.required,
+                    red_flag=question.red_flag or block.red_flag,
                     options=options,
                 )
             )
@@ -67,6 +68,6 @@ def to_public_questionnaire(
         weights_version=questionnaire.weights_version,
         language=questionnaire.language,
         clinical_use=False,
-        urgent_text=(questionnaire.result_texts or {}).get("red_flag", ""),
+        urgent_text=(questionnaire.result_texts or {}).get("red_flag", "Сработал тестовый флаг анкеты."),
         blocks=blocks,
     )

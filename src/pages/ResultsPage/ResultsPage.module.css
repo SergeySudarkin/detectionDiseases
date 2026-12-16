@@ -143,3 +143,21 @@
 		align-items: stretch;
 	}
 }
+
+.breakdown {
+    margin-bottom: 16px;
+}
+
+.breakdown > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #dce5fa;
+}
+
+.breakdown dd {
+    margin: 0;
+    white-space: nowrap;
+    font-weight: 600;
+}

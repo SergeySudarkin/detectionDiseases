@@ -1,3 +1,5 @@
+from app.models.access_audit import AccessAudit
+from app.models.enums import AuditAction
 from uuid import UUID, uuid4
 from dataclasses import dataclass
 from sqlalchemy import select
@@ -48,16 +50,21 @@ class ScreeningService:
         self.session = session
 
     async def create_guest_session(
-        self,
+        self, questionnaire_id: str,
     ) -> ScreeningSession:
         screening = ScreeningSession(
             id=uuid4(),
+            questionnaire_id=questionnaire_id,
             session_token=uuid4(),
             user_id=None,
         )
 
         async with self.session.begin():
             self.session.add(screening)
+            self.session.add(AccessAudit(
+                patient_id=screening.id, action=AuditAction.CREATE,
+                object_type="guest.session", object_id=str(screening.id),
+            ))
             await self.session.flush()
 
         await self.session.refresh(screening)

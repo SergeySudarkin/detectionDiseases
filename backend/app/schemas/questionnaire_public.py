@@ -17,6 +17,7 @@ class PublicQuestion(BaseModel):
     code: str
     type: Literal["boolean", "single_choice"]
     text: str
+    red_flag: bool
     required: bool
     options: list[PublicOption]
 

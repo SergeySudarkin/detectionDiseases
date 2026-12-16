@@ -10,7 +10,7 @@ export const ScreeningPage = () => {
     const [validationMessage, setValidationMessage] = useState("");
     const scrollTimer = useRef(null);
     const {
-        quest, session, result, answers = {}, busy, finishing, start, finish, handleAnswer,
+        quest, search, session, result, answers = {}, busy, finishing, start, finish, handleAnswer,
         currentBlockIndex, setCurrentBlockIndex, pendingRedFlag, dismiss
     } = useOutletContext();
     const blocks = quest.blocks;
@@ -49,7 +49,11 @@ export const ScreeningPage = () => {
         );
     };
 
-    if (result) return <Navigate to="/results" replace />;
+    useEffect(() => {
+        if (pendingRedFlag) document.getElementById("urgent-warning")?.focus();
+    }, [pendingRedFlag]);
+
+    if (result) return <Navigate to={"/results" + search} replace />;
 
     const handleContinue = () => {
         dismiss(pendingRedFlag);
@@ -104,12 +108,13 @@ export const ScreeningPage = () => {
             <section className={cls.quest}>
                 <div className={cls.wrapperDisclaimer}>
                     <div className={cls.intro}>
-                        <h3 className={cls.introTitle}>
-                            Обратите внимание на ваше состояние
+                        <h3 id="urgent-warning" tabIndex={-1} className={cls.introTitle}>
+                            {search ? "Тестовый флаг" : "Обратите внимание на ваше состояние"}
                         </h3>
 
                         <p className={cls.introText}>
-                            {quest.urgent_text}
+                            <span role="alert">{quest.urgent_text}</span>
+                            {busy && <span role="status"> Сохраняем ответ…</span>}
                             <br />Учебный режим. Результат не заменяет консультацию врача.
                         </p>
                     </div>
@@ -117,6 +122,7 @@ export const ScreeningPage = () => {
                     <div className={cls.boxButtons}>
                         <button
                             className={`${cls.startButton} ${cls.continueButton}`}
+                            disabled={busy}
                             onClick={handleContinue}
                         >
                             Продолжить анкетирование
@@ -138,7 +144,8 @@ export const ScreeningPage = () => {
                         </h3>
 
                         <p className={cls.introText}>
-                            Ответьте на вопросы о своём самочувствии, симптомах и особенностях здоровья. На основе ваших ответов будет сформирована предварительная оценка возможных факторов риска ревматологических заболеваний.
+                            {search ? "Тестовая анкета " + quest.id :
+                                "Ответьте на вопросы о самочувствии, симптомах и особенностях здоровья."}
                         </p>
 
                         <p className={cls.introNote}>
@@ -230,6 +237,7 @@ export const ScreeningPage = () => {
                 <div
                     className={cls.progressBar}
                     role="progressbar"
+                    aria-label="Положение в анкете"
                     aria-valuenow={Math.round(progress)}
                     aria-valuemin={0}
                     aria-valuemax={100}

@@ -7,6 +7,7 @@ from pydantic import (
     ConfigDict,
     Field,
     model_validator,
+    ValidationInfo,
 )
 
 
@@ -38,6 +39,8 @@ class BooleanQuestion(ContractModel):
 
     @model_validator(mode="after")
     def validate_boolean(self):
+        if self.red_flag and self.weights is None and self.options is None:
+            return self
         if (self.weights is None) == (self.options is None):
             raise ValueError(
                 "Specify either weights or options"
@@ -185,7 +188,7 @@ class Questionnaire(ContractModel):
 
 
     @model_validator(mode="after")
-    def validate_contract(self):
+    def validate_contract(self, info: ValidationInfo):
         block_codes = [block.code for block in self.blocks]
 
         if len(block_codes) != len(set(block_codes)):
@@ -229,7 +232,11 @@ class Questionnaire(ContractModel):
                 - set(block_codes)
             )
 
-            if unknown:
+            # Фрагмент из Дополнения №1 ссылается на отсутствующие блоки.
+            # Загрузчик рабочих анкет всегда использует строгую проверку.
+            if unknown and (info.context or {}).get("reference_fragment"):
+                self.status = "reference_fragment"
+            elif unknown:
                 raise ValueError(
                     f"Unknown scoring blocks: {sorted(unknown)}"
                 )

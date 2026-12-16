@@ -3,6 +3,9 @@
 }
 
 .questionWrapper {
+	min-width: 0;
+	border: 0;
+	padding: 0;
 	margin-bottom: 40px;
 }
 
@@ -26,14 +29,25 @@
 }
 
 .answer {
+	position: relative;
+	min-height: 44px;
+	cursor: pointer;
 	display: flex;
 	align-items: center;
 	gap: 15px;
 }
 
 .answer input {
-	display: none;
-	pointer-events: none;
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.answer input:focus-visible + .radio {
+	outline: 3px solid #1854b4;
+	outline-offset: 4px;
 }
 
 .radio {
@@ -60,9 +74,4 @@
 	height: 10px;
 	background-color: var(--green-color);
 	border-radius: 50%;
-}
-
-.answer input:focus-visible + .radio {
-	outline: 2px solid var(--green-color);
-	outline-offset: 4px;
 }

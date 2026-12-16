@@ -42,6 +42,9 @@ class ScoringEngine:
                 "Questionnaire does not support scoring"
             )
 
+        if questionnaire.status == "reference_fragment":
+            raise ScoringError("Reference fragment cannot be scored")
+
         if questionnaire.status == "ui_preview":
             raise ScoringError(
                 "UI preview cannot be scored"

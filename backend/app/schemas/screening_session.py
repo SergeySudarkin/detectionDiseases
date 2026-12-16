@@ -8,12 +8,14 @@ from pydantic import BaseModel, ConfigDict
 class GuestSessionCreateResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    questionnaire_id: str
     id: UUID
     session_token: UUID
     status: Literal["in_progress"]
 
 
 class ScreeningSessionResponse(BaseModel):
+    questionnaire_id: str
     id: UUID
     status: Literal[
         "in_progress",

@@ -29,8 +29,8 @@ function call(session, path, options) {
     return request(sessions + "/" + encodeURIComponent(session.id) + path, { session, ...options });
 }
 
-export const questionnaire = () => request("/questionnaires/rheuma_screening_v1");
-export const create = () => request(sessions, { method: "POST" });
+export const questionnaire = id => request("/questionnaires/" + encodeURIComponent(id));
+export const create = id => request(sessions + "?questionnaire_id=" + encodeURIComponent(id), { method: "POST" });
 export const save = (session, code, answer) =>
     call(session, "/answers/" + encodeURIComponent(code), { method: "PUT", data: { answer } });
 

@@ -158,11 +158,12 @@ def generate_screening_pdf(
     )
     story.append(Spacer(1, 8 * mm))
 
+    story.append(Paragraph("Анкета: " + plain(questionnaire.id), body))
     level_labels = {
         "low": "Низкий",
         "medium": "Средний",
         "high": "Высокий",
-        "red_flag": "Обнаружен тревожный признак",
+        "red_flag": "Обнаружен тревожный признак" if questionnaire.result_texts else "Тестовый флаг",
     }
 
     story.append(
@@ -191,8 +192,13 @@ def generate_screening_pdf(
             )
         )
 
+        story.append(Paragraph(
+            "Флаги учитывают все ответы «Да» за время прохождения, "
+            "даже если позже ответ изменён. Ниже приведены последние ответы.", body
+        ))
+
     result_texts = questionnaire.result_texts or {}
-    explanation = result_texts.get(level)
+    explanation = result_texts.get(level, "Результат учебной шкалы.")
 
     if explanation:
         story.append(
@@ -256,7 +262,8 @@ def generate_screening_pdf(
         for question in block.questions
     }
 
-    for item in answers:
+    order = {code: index for index, code in enumerate(questions)}
+    for item in sorted(answers, key=lambda a: order.get(a.question_code, len(order))):
         question = questions.get(item.question_code)
 
         if question is None:
@@ -292,8 +299,7 @@ def generate_screening_pdf(
 
     story.append(
         Paragraph(
-            "Результат носит информационный характер, "
-            "не является медицинским диагнозом "
+            "Результат носит информационный характер "
             "и не заменяет консультацию врача. "
             "При острых или угрожающих симптомах "
             "не откладывайте обращение за медицинской помощью.",

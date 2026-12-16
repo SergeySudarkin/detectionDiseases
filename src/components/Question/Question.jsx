@@ -10,10 +10,10 @@ export const Question = ({ currentBlock, answers = {}, disabled, onAnswer }) => 
             )}
 
             {currentBlock.questions.map((question) => (
-                <div className={cls.questionWrapper} key={question.code}>
-                    <p className={cls.text}>
+                <fieldset className={cls.questionWrapper} key={question.code}>
+                    <legend className={cls.text}>
                         Вопрос {question.code}. {question.text}
-                    </p>
+                    </legend>
 
                     <div className={cls.answers}>
                         {question.options.map((option) => (
@@ -31,7 +31,7 @@ export const Question = ({ currentBlock, answers = {}, disabled, onAnswer }) => 
                             </label>
                         ))}
                     </div>
-                </div>
+                </fieldset>
             ))}
         </div>
     );

@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, func
+from sqlalchemy import Text, DateTime, ForeignKey, func
 from sqlalchemy.dialects.postgresql import UUID, ENUM
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -23,6 +23,8 @@ class ScreeningSession(Base):
         primary_key=True,
         server_default=func.gen_random_uuid(),
     )
+
+    questionnaire_id: Mapped[str] = mapped_column(Text, nullable=False, server_default="rheuma_screening_v1")
 
     session_token: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

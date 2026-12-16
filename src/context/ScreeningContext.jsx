@@ -1,19 +1,23 @@
 import { useState, useEffect, useRef } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useSearchParams } from "react-router-dom";
 import { enqueue, drain, forget } from "./pendingAnswers";
 import * as api from "./screeningApi";
 import cls from "../pages/ScreeningPage/ScreeningPage.module.css";
 
-const key = "screening.v1";
+const defaultForm = "rheuma_screening_v1";
 
-async function load() {
-    const quest = await api.questionnaire();
-    let session;
+function readSession(key) {
     try {
-        session = JSON.parse(sessionStorage.getItem(key));
+        return JSON.parse(sessionStorage.getItem(key));
     } catch {
         sessionStorage.removeItem(key);
+        return null;
     }
+}
+
+async function load(formId, key) {
+    const quest = await api.questionnaire(formId);
+    const session = readSession(key);
     if (typeof session?.id !== "string" || typeof session.session_token !== "string") {
         return { quest };
     }
@@ -37,6 +41,16 @@ async function load() {
 }
 
 export function ScreeningProvider() {
+    const [params] = useSearchParams();
+    const formId = params.get("form") || defaultForm;
+    return <FormSession key={formId} formId={formId} />;
+}
+
+function FormSession({ formId }) {
+    const key = formId === defaultForm ? "screening.v1" : "screening.form." + formId;
+    const search = formId === defaultForm ? "" : "?form=" + encodeURIComponent(formId);
+    const warningKey = "warning." + key;
+    const [warning, setWarning] = useState(() => readSession(warningKey));
     const [state, setState] = useState(null);
     const [failure, setFailure] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -45,15 +59,16 @@ export function ScreeningProvider() {
 
     useEffect(() => {
         let active = true;
-        load().then(data => {
+        load(formId, key).then(data => {
             if (active) setState(data);
         }).catch(error => {
             if (active) setFailure({ error });
         });
         return () => { active = false; };
-    }, []);
+    }, [key, formId]);
 
     function resetScreening() {
+        clearWarning();
         sessionStorage.removeItem(key);
         setFinishing(false);
         setState({ quest: state.quest });
@@ -91,14 +106,25 @@ export function ScreeningProvider() {
 
     function start() {
         run(async () => {
-            const { id, session_token } = await api.create();
+            const { id, session_token } = await api.create(formId);
             remember({ id, session_token, block: 0, dismissed: [] });
         });
+    }
+
+    function clearWarning() {
+        sessionStorage.removeItem(warningKey);
+        setWarning(null);
     }
 
     function handleAnswer(code, value) {
         if (finishing) return;
         enqueue(session, code, value);
+        const question = state.quest.blocks[session.block].questions.find(q => q.code === code);
+        if (question?.red_flag && value === "yes" && !session.dismissed.includes(code)) {
+            const alert = { code, text: state.quest.urgent_text };
+            sessionStorage.setItem(warningKey, JSON.stringify(alert));
+            setWarning(alert);
+        }
         setState(prev => ({ ...prev, answers: { ...prev.answers, [code]: value } }));
         run(() => drain(session, saved => {
             setState(prev => ({ ...prev, flags: saved.red_flag_codes }));
@@ -114,9 +140,18 @@ export function ScreeningProvider() {
     }
 
     if (failure || !state) {
+        if (!state && failure?.error.status === 404 && search) {
+            return <section className={cls.quest}>
+                <p role="alert">Анкета не найдена.</p>
+                <a href="/screening">Открыть основную анкету</a>
+            </section>;
+        }
         const expired = failure?.error.sessionUnavailable;
         return <section className={cls.quest}>
             <div className={cls.wrapperDisclaimer}>
+                {warning?.text && <p role="alert" className={cls.introText}>
+                    {warning.text} Учебный режим. Результат не заменяет консультацию врача.
+                </p>}
                 {!failure ? <p role="status">Загружаем анкету…</p> : <>
                     <p role="alert" className={cls.introText}>
                         {expired ? "Сессия недоступна. Начните новую анкету." :
@@ -125,7 +160,8 @@ export function ScreeningProvider() {
                     </p>
                     <button className={cls.startButton} onClick={() => {
                         if (expired) {
-                            forget(JSON.parse(sessionStorage.getItem(key)));
+                            clearWarning();
+                            forget(readSession(key));
                             sessionStorage.removeItem(key);
                         }
                         if (!expired && failure.task) run(failure.task);
@@ -137,11 +173,14 @@ export function ScreeningProvider() {
     }
 
     return <Outlet context={{
-        ...state, busy, finishing, start, finish, handleAnswer, resetScreening,
+        ...state, search, busy, finishing, start, finish, handleAnswer, resetScreening,
         currentBlockIndex: session?.block ?? 0,
         setCurrentBlockIndex: block => remember({ ...session, block }),
-        pendingRedFlag: state.flags?.find(code => !session.dismissed.includes(code)),
-        dismiss: code => remember({ ...session, dismissed: [...session.dismissed, code] }),
+        pendingRedFlag: warning?.code || state.flags?.find(code => !session.dismissed.includes(code)),
+        dismiss: code => {
+            clearWarning();
+            remember({ ...session, dismissed: [...session.dismissed, code] });
+        },
         download: () => run(() => api.download(session)),
     }} />;
 }

@@ -8,11 +8,12 @@ test.use({
     launchOptions: { executablePath: env.BROWSER_PATH },
 });
 test.setTimeout(90000);
+test.use({ actionTimeout: 10000 });
 
 const base = "/api/v1/screening/sessions";
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const select = (page, code, value) =>
-    page.locator('input[name="' + code + '"][value="' + value + '"] + span').click();
+    page.locator('input[name="' + code + '"][value="' + value + '"]').click();
 const stored = page => page.evaluate(() => JSON.parse(sessionStorage.getItem("screening.v1")));
 
 async function start(page) {
@@ -67,6 +68,9 @@ test("22 ответа, восстановление, потеря ответа �
     expect(completions).toBe(1);
     expect(result.total_score).toBe(1);
     await expect(page.getByText(result.result_text)).toBeVisible();
+    await expect(page.getByText("1 балл", {exact:true})).toHaveCount(2);
+    expect((await request.post(path + "/complete", {headers})).status()).toBe(409);
+    expect((await request.put(path + "/answers/A1", {headers, data:{answer:"yes"}})).status()).toBe(409);
     const pending = page.waitForEvent("download");
     await button(page, "Скачать PDF").click();
     const pdf = await readFile(await (await pending).path());
@@ -78,12 +82,24 @@ test("22 ответа, восстановление, потеря ответа �
         expect(text).toContain("Сумма баллов: " + result.total_score);
         expect(text).toContain(result.weights_version);
         expect(text.match(/Ответ:/g)).toHaveLength(22);
-        for (const item of saved.answers) expect(text).toContain(item.question_code + ".");
+        const compact = text.replace(/\s+/g, " ");
+        for (const item of saved.answers) {
+            const q = form.blocks.flatMap(b => b.questions).find(q => q.code === item.question_code);
+            const label = q.options.find(o => o.value === item.answer).label;
+            expect(compact).toContain(q.code + ". " + q.text + " Ответ: " + label);
+        }
+        expect(compact).not.toMatch(/диагноз/i);
+        for (const block of form.blocks.filter(b => b.code in result.block_scores)) {
+            expect(compact).toContain(block.title + " " + result.block_scores[block.code]);
+        }
     }
     await page.getByText("Пройти анкетирование заново").click();
     await expect(button(page, "Начать анкетирование")).toBeDisabled();
     const other = await start(page);
     expect(other.id).not.toBe(session.id);
+    const foreign = {Authorization: "Bearer " + other.session_token};
+    expect((await request.put(path + "/answers/A1", {headers:foreign, data:{answer:"yes"}})).status()).toBe(404);
+    expect((await request.post(path + "/complete", {headers:foreign})).status()).toBe(404);
     for (const suffix of ["", "/answers", "/result", "/report.pdf"]) {
         const denied = await request.get(path + suffix, {
             headers: { Authorization: "Bearer " + other.session_token },
@@ -97,6 +113,7 @@ test("Сбой PUT, сохранение флагов и предупрежде�
     await page.route("**/answers/V1", route => route.abort(), { times: 1 });
     await button(page, "V").click();
     await select(page, "V1", "yes");
+    await expect(page.getByText(/24–48/)).toBeVisible();
     await button(page, "Повторить").click();
     const resume = button(page, "Продолжить анкетирование");
     await expect(resume).toBeVisible();
@@ -174,4 +191,77 @@ test("Ошибка проверки одного ответа не удаляе�
         headers: { Authorization: "Bearer " + session.session_token },
     });
     expect((await response.json()).answers).toEqual([{question_code: "A3", answer: "no"}]);
+});
+
+test("Мобильная анкета, клавиатура и нулевой результат", async ({ page }) => {
+    await page.setViewportSize({width: 360, height: 800});
+    await start(page);
+    await expect(page.getByRole("group")).toHaveCount(8);
+    await expect(page.getByRole("radio")).toHaveCount(23);
+    await button(page, "G").focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("radio").first()).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('input[name=A1][value=no]')).toBeChecked();
+    for (const [prefix, count] of Object.entries({A:8, B:7, V:4, G:3})) {
+        for (let i = prefix === "A" ? 2 : 1; i <= count; i++) {
+            const code = prefix + i;
+            await select(page, code, ({A2:"none", A6:"none", G3:"other"})[code] || "no");
+        }
+        await button(page, prefix === "G" ? "Завершить" : "Далее").click();
+    }
+    await expect(page.getByText("0 баллов", {exact:true})).toHaveCount(4);
+    await expect(page.getByText(/draft-v2/)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("Отдельная синтетическая шкала, восстановление и PDF", async ({ page }) => {
+    const original = await start(page);
+    await page.goto("/screening?form=sprint1_demo_scale_v1");
+    await page.getByRole("checkbox").check();
+    await button(page, "Начать анкетирование").click();
+    await select(page, "T1", "yes");
+    await select(page, "T2", "two");
+    await button(page, "Далее").click();
+    await select(page, "X1", "yes");
+    await button(page, "Продолжить анкетирование").click();
+    await select(page, "X1", "no");
+    await button(page, "Завершить").click();
+    await expect(page.getByText(/demo-v1/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/Флаги учитывают/)).toBeVisible();
+    await expect(page.getByText("4 балла", {exact:true})).toHaveCount(2);
+    const pending = page.waitForEvent("download");
+    await button(page, "Скачать PDF").click();
+    const pdf = await readFile(await (await pending).path());
+    if (env.PDF_TO_TEXT) {
+        const text = execFileSync(env.PDF_TO_TEXT, ["-", "-"], { input: pdf, encoding: "utf8" });
+        expect(text).toContain("Флаги учитывают");
+        expect(text).toContain("demo-v1");
+        expect(text).toContain("Ответ: Нет");
+    }
+    await page.goto("/screening");
+    await expect(button(page, "G")).toBeVisible();
+    expect((await stored(page)).id).toBe(original.id);
+});
+
+test("Все флаги без связи и восстановление очереди", async ({page, request}) => {
+    const session = await start(page);
+    const headers = {Authorization: "Bearer " + session.session_token};
+    await button(page, "V").click();
+    for (const code of ["V1", "V2", "V3", "V4"]) {
+        await page.context().setOffline(true);
+        await select(page, code, "yes");
+        await expect(button(page, "Повторить")).toBeVisible();
+        await expect(page.getByText(/24–48/)).toBeVisible();
+        await page.context().setOffline(false);
+        if (code === "V3") await page.reload();
+        else await button(page, "Повторить").click();
+        await button(page, "Продолжить анкетирование").click();
+        await select(page, code, "no");
+        await expect(button(page, "Далее")).toBeEnabled();
+    }
+    const saved = await (await request.get(base + "/" + session.id + "/answers", {headers})).json();
+    expect(saved.red_flag_codes).toEqual(["V1", "V2", "V3", "V4"]);
+    expect(saved.answers.map(item => item.answer)).toEqual(["no", "no", "no", "no"]);
 });
