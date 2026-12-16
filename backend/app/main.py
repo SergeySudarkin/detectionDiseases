@@ -41,6 +41,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+@app.middleware("http")
+async def prevent_session_caching(request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/api/v1/screening/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 app.include_router(
     api_router,
     prefix="/api/v1",

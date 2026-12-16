@@ -39,6 +39,7 @@ class ScreeningAnswerSaved(BaseModel):
 class ScreeningResultResponse(BaseModel):
     session_id: UUID
     status: Literal["completed"]
+    result_text: str
     total_score: int
     block_scores: dict[str, int]
     level: Literal[
@@ -58,3 +59,4 @@ class ScreeningAnswerItem(BaseModel):
 class ScreeningAnswersResponse(BaseModel):
     session_id: UUID
     answers: list[ScreeningAnswerItem]
+    red_flag_codes: list[str]

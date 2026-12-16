@@ -257,6 +257,7 @@ async def complete_screening_session(
     )
 
     return ScreeningResultResponse(
+        result_text=(questionnaire.result_texts or {}).get(level, ""),
         session_id=session_id,
         status="completed",
         total_score=result.total_score,
@@ -272,6 +273,7 @@ async def complete_screening_session(
     response_model=ScreeningResultResponse,
 )
 async def get_screening_result(
+    loader: QuestionnaireLoaderDep,
     session_id: UUID,
     db: DbSession,
     credentials: Annotated[
@@ -280,6 +282,10 @@ async def get_screening_result(
     ],
 ):
     session_token = parse_guest_token(credentials)
+    questionnaire = loader.get("rheuma_screening_v1")
+    if questionnaire is None:
+        raise HTTPException(status_code=503, detail="Questionnaire unavailable")
+
     service = ScreeningService(db)
 
     try:
@@ -310,6 +316,7 @@ async def get_screening_result(
     )
 
     return ScreeningResultResponse(
+        result_text=(questionnaire.result_texts or {}).get(level, ""),
         session_id=session_id,
         status="completed",
         total_score=result.total_score,
@@ -352,6 +359,7 @@ async def get_screening_answers(
         ) from exc
 
     return ScreeningAnswersResponse(
+        red_flag_codes=await service.get_saved_flags(session_id, session_token),
         session_id=session_id,
         answers=answers,
     )

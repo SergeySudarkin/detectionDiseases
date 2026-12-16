@@ -380,6 +380,18 @@ class ScreeningService:
         return result
 
 
+    async def get_saved_flags(self, session_id: UUID, session_token: UUID) -> list[str]:
+        flags = await self.session.scalar(
+            select(ScreeningResult.red_flag_codes)
+            .join(ScreeningSession)
+            .where(
+                ScreeningSession.id == session_id,
+                ScreeningSession.session_token == session_token,
+                ScreeningSession.user_id.is_(None),
+            )
+        )
+        return flags or []
+
     async def get_session_answers(
         self,
         session_id: UUID,

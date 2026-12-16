@@ -67,5 +67,6 @@ def to_public_questionnaire(
         weights_version=questionnaire.weights_version,
         language=questionnaire.language,
         clinical_use=False,
+        urgent_text=(questionnaire.result_texts or {}).get("red_flag", ""),
         blocks=blocks,
     )

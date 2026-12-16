@@ -36,4 +36,5 @@ class PublicQuestionnaire(BaseModel):
     weights_version: str
     language: str | None = None
     clinical_use: bool
+    urgent_text: str
     blocks: list[PublicBlock]
