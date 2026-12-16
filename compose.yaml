@@ -1,0 +1,74 @@
+x-python: &python
+  build: ./backend
+  image: ${COMPOSE_PROJECT_NAME}-api
+  environment: &db
+    DB_HOST: db
+    DB_NAME: detection
+    DB_USER: detection_app
+    DB_PASSWORD: demo_app
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: detection
+      POSTGRES_PASSWORD: demo_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "detection"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  migrate:
+    pull_policy: never
+    image: ${COMPOSE_PROJECT_NAME}-api
+    environment:
+      <<: *db
+      DB_USER: detection_migrator
+      DB_PASSWORD: demo_migrate
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *python
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/questionnaires/rheuma_screening_v1')"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  web:
+    build:
+      context: .
+      target: web
+    environment:
+      API_TARGET: http://api:8000
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/api/v1/questionnaires/rheuma_screening_v1').then(r=>process.exit(r.ok?0:1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  checks:
+    profiles: [test]
+    build:
+      context: .
+      target: checks
+    environment:
+      BASE_URL: http://web:5173
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  pgdata:

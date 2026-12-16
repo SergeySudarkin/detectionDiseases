@@ -1,4 +1,4 @@
-import cls from "./HomePage.module.css";
+import "./HomePage.module.css";
 import { Screening } from "../../components/Screening/Screening";
 import { Work } from "../../components/Work/Work";
 import { Advice } from "../../components/Advice/Advice";

@@ -1,6 +1,6 @@
 import cls from "./Cross.module.css"
 
-export const Cross = ({ isMenuOpen, setIsMenuOpen }) => {
+export const Cross = ({ setIsMenuOpen }) => {
     return (
         <div className={cls.mobMenu} onClick={() => setIsMenuOpen(false)} >
             <label className={cls.mobCross} aria-label="mobile navigation cross">

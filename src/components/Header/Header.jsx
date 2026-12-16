@@ -1,6 +1,5 @@
 import cls from "./Header.module.css";
 import { Link } from "react-router-dom";
-import { Button } from "../Button/Button";
 import { Burger } from "../Burger/Burger";
 import { MobNav } from "../MobNav/MobNav";
 import { useState } from "react";

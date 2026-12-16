@@ -1,6 +1,6 @@
 import cls from "./Burger.module.css"
 
-export const Burger = ({ isMenuOpen, setIsMenuOpen }) => {
+export const Burger = ({ setIsMenuOpen }) => {
     return (
         <div className={cls.mobMenu} onClick={() => setIsMenuOpen(true)}>
             <label className={cls.mobBurger} aria-label="mobile navigation burger">
