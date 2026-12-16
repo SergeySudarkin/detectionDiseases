@@ -1,6 +1,6 @@
 import cls from "./Question.module.css";
 
-export const Question = ({ currentBlock, answers = {}, onAnswer }) => {
+export const Question = ({ currentBlock, answers = {}, disabled, onAnswer }) => {
     return (
         <div className={cls.question}>
             {currentBlock.title && (
@@ -20,6 +20,7 @@ export const Question = ({ currentBlock, answers = {}, onAnswer }) => {
                             <label className={cls.answer} key={option.value}>
                                 <input
                                     type="radio"
+                                    disabled={disabled}
                                     name={question.code}
                                     value={option.value}
                                     checked={answers[question.code] === option.value}

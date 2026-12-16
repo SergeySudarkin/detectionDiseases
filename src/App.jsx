@@ -17,7 +17,6 @@ import { ScreeningProvider } from "./context/ScreeningContext";
 function App() {
     return (
         <BrowserRouter>
-            <ScreeningProvider>
                 <ScrollToAnchor />
 
                 <Routes>
@@ -26,12 +25,13 @@ function App() {
                         <Route path="/login" element={<AuthPage />} />
                         <Route path="/register" element={<AuthPage />} />
                         <Route path="/account" element={<AccountPage />} />
-                        <Route path="/screening" element={<ScreeningPage />} />
-                        <Route path="/results" element={<ResultsPage />} />
+                        <Route element={<ScreeningProvider />}>
+                            <Route path="/screening" element={<ScreeningPage />} />
+                            <Route path="/results" element={<ResultsPage />} />
+                        </Route>
                         <Route path="*" element={<NotFoundPage />} />
                     </Route>
                 </Routes>
-            </ScreeningProvider>
         </BrowserRouter>
     );
 }

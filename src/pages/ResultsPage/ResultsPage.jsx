@@ -1,31 +1,11 @@
 
 import cls from "./ResultsPage.module.css";
-import quest from "../../json/rheuma_screening_v1.json";
-import { useScreening } from "../../context/ScreeningContext";
-import { calculateScreeningResult } from "../../helper/screening/calculateScreeningResult";
-import { Link, useNavigate } from "react-router-dom";
-import { useEffect } from "react";
+import { Link, Navigate, useOutletContext } from "react-router-dom";
 
 export const ResultsPage = () => {
-    const navigate = useNavigate();
-
-    const { answers, resetScreening } = useScreening();
-
-    // Проверка заполнения обязательных вопросов
-    const hasIncompleteQuestions = quest.blocks.some((block) =>
-        block.questions.some(
-            (question) =>
-                question.required && !answers[question.code]
-        )
-    );
-
-    useEffect(() => {
-        if (hasIncompleteQuestions) {
-            navigate("/screening", { replace: true });
-        }
-    }, [hasIncompleteQuestions, navigate]);
-
-    const result = calculateScreeningResult(quest, answers);
+    const { quest, result, resetScreening, download, busy } = useOutletContext();
+    if (!result) return <Navigate to="/screening" replace />;
+    const questions = quest.blocks.flatMap(block => block.questions);
 
     const riskLabels = {
         low: "Низкий уровень настороженности",
@@ -41,15 +21,6 @@ export const ResultsPage = () => {
         red_flag: cls.redFlag
     };
 
-    const handleNewScreening = () => {
-        resetScreening();
-    };
-
-    // Не показываем результаты, если анкета заполнена не полностью
-    if (hasIncompleteQuestions) {
-        return null;
-    }
-
     return (
         <section className={cls.results}>
             <div className={cls.wrapper}>
@@ -57,13 +28,13 @@ export const ResultsPage = () => {
                     Результаты анкетирования
                 </h2>
 
-                <div className={`${cls.riskCard} ${riskClasses[result.riskLevel]}`}>
+                <div className={`${cls.riskCard} ${riskClasses[result.level]}`}>
                     <p className={cls.riskLabel}>
-                        {riskLabels[result.riskLevel]}
+                        {riskLabels[result.level]}
                     </p>
 
                     <p className={cls.score}>
-                        {result.totalScore}
+                        {result.total_score}
                         <span> баллов</span>
                     </p>
                 </div>
@@ -73,19 +44,19 @@ export const ResultsPage = () => {
                         Заключение
                     </h3>
 
-                    <p>{result.resultText}</p>
+                    <p>{result.result_text}</p>
                 </div>
 
-                {result.redFlags.length > 0 && (
+                {result.red_flag_codes.length > 0 && (
                     <div className={cls.redFlags}>
                         <h3 className={cls.sectionTitle}>
                             Обнаруженные красные флаги
                         </h3>
 
                         <ul>
-                            {result.redFlags.map((flag) => (
-                                <li key={flag.code}>
-                                    <strong>{flag.code}.</strong> {flag.text}
+                            {result.red_flag_codes.map((code) => (
+                                <li key={code}>
+                                    <strong>{code}.</strong> {questions.find(q => q.code === code)?.text}
                                 </li>
                             ))}
                         </ul>
@@ -94,13 +65,14 @@ export const ResultsPage = () => {
 
                 <div className={cls.notice}>
                     <p>
-                        Результаты анкетирования носят информационный характер,
-                        не являются медицинским диагнозом и не заменяют
-                        консультацию врача.
+                        Учебный режим. Результат не заменяет консультацию врача.
                     </p>
                 </div>
 
                 <div className={cls.actions}>
+                    <button className={cls.button} disabled={busy} onClick={download}>
+                        Скачать PDF
+                    </button>
                     <Link
                         to="/"
                         className={cls.button}
@@ -111,7 +83,7 @@ export const ResultsPage = () => {
                     <Link
                         to="/screening"
                         className={cls.button}
-                        onClick={handleNewScreening}
+                        onClick={resetScreening}
                     >
                         Пройти анкетирование заново
                     </Link>

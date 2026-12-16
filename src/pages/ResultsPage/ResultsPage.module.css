@@ -121,7 +121,7 @@
 	background-color: #17785f;
 }
 
-@media (max-width: 568px) {
+@media (max-width: 780px) {
 	.wrapper {
 		padding: 22px 18px;
 	}

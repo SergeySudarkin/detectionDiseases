@@ -1,47 +1,21 @@
 
 import cls from "./ScreeningPage.module.css";
-import quest from "../../json/rheuma_screening_v1.json";
 import { useState, useEffect, useRef } from "react";
 import { Question } from "../../components/Question/Question";
-import { useNavigate } from "react-router-dom";
-import { useScreening } from "../../context/ScreeningContext";
+import { Navigate, useNavigate, useOutletContext } from "react-router-dom";
 
 export const ScreeningPage = () => {
     const navigate = useNavigate();
-
-    const [isStarted, setIsStarted] = useState(false);
     const [isAgreed, setIsAgreed] = useState(false);
-    const [isInterrupted, setIsInterrupted] = useState(false);
     const [validationMessage, setValidationMessage] = useState("");
-
     const scrollTimer = useRef(null);
-
     const {
-        answers,
-        currentBlockIndex,
-        setCurrentBlockIndex,
-        dismissedRedFlags,
-        setDismissedRedFlags,
-        pendingRedFlag,
-        setPendingRedFlag,
-        handleAnswer: saveAnswer,
-        resetScreening
-    } = useScreening();
-
+        quest, session, result, answers = {}, busy, finishing, start, finish, handleAnswer,
+        currentBlockIndex, setCurrentBlockIndex, pendingRedFlag, dismiss
+    } = useOutletContext();
     const blocks = quest.blocks;
     const currentBlock = blocks[currentBlockIndex];
-
     const progress = ((currentBlockIndex + 1) / blocks.length) * 100;
-
-    // Сброс анкеты при каждом новом открытии страницы
-    useEffect(() => {
-        resetScreening();
-
-        setIsStarted(false);
-        setIsAgreed(false);
-        setIsInterrupted(false);
-        setValidationMessage("");
-    }, []);
 
     // Плавная прокрутка к началу анкеты
     const scrollToTop = () => {
@@ -75,49 +49,17 @@ export const ScreeningPage = () => {
         );
     };
 
-    // Скрываем сообщение, когда текущий блок заполнен
-    useEffect(() => {
-        if (
-            validationMessage &&
-            getUnansweredQuestions(currentBlock).length === 0
-        ) {
-            setValidationMessage("");
-        }
-    }, [answers, currentBlock, validationMessage]);
-
-    const handleAnswer = (questionCode, value) => {
-        saveAnswer(questionCode, value);
-
-        const question = blocks
-            .flatMap((block) => block.questions)
-            .find((item) => item.code === questionCode);
-
-        if (
-            question?.red_flag &&
-            value === "yes" &&
-            !dismissedRedFlags.includes(questionCode)
-        ) {
-            setPendingRedFlag(questionCode);
-            setIsInterrupted(true);
-        }
-    };
+    if (result) return <Navigate to="/results" replace />;
 
     const handleContinue = () => {
-        if (pendingRedFlag) {
-            setDismissedRedFlags((prev) => [
-                ...prev,
-                pendingRedFlag
-            ]);
-        }
-
-        setPendingRedFlag(null);
-        setIsInterrupted(false);
+        dismiss(pendingRedFlag);
+        scrollToTop();
     };
 
     // Переход к следующему блоку
     const handleNext = () => {
         if (currentBlockIndex < blocks.length - 1) {
-            setCurrentBlockIndex((prev) => prev + 1);
+            setCurrentBlockIndex(currentBlockIndex + 1);
             scrollToTop();
         }
     };
@@ -125,7 +67,7 @@ export const ScreeningPage = () => {
     // Возврат к предыдущему блоку
     const handlePrevious = () => {
         if (currentBlockIndex > 0) {
-            setCurrentBlockIndex((prev) => prev - 1);
+            setCurrentBlockIndex(currentBlockIndex - 1);
             scrollToTop();
         }
     };
@@ -153,11 +95,11 @@ export const ScreeningPage = () => {
         }
 
         setValidationMessage("");
-        navigate("/results");
+        finish();
     };
 
     // Экран предупреждения при обнаружении красного флага
-    if (isInterrupted) {
+    if (pendingRedFlag) {
         return (
             <section className={cls.quest}>
                 <div className={cls.wrapperDisclaimer}>
@@ -167,7 +109,8 @@ export const ScreeningPage = () => {
                         </h3>
 
                         <p className={cls.introText}>
-                            {quest.result_texts.red_flag}
+                            {quest.urgent_text}
+                            <br />Учебный режим. Результат не заменяет консультацию врача.
                         </p>
                     </div>
 
@@ -185,7 +128,7 @@ export const ScreeningPage = () => {
     }
 
     // Вводный экран
-    if (!isStarted) {
+    if (!session) {
         return (
             <section className={cls.quest}>
                 <div className={cls.wrapperDisclaimer}>
@@ -199,7 +142,7 @@ export const ScreeningPage = () => {
                         </p>
 
                         <p className={cls.introNote}>
-                            Постарайтесь отвечать внимательно и выбирать наиболее подходящие варианты.
+                            Учебный режим. Используйте только вымышленные ответы.
                         </p>
                     </div>
 
@@ -243,8 +186,8 @@ export const ScreeningPage = () => {
 
                             <button
                                 className={cls.startButton}
-                                disabled={!isAgreed}
-                                onClick={() => setIsStarted(true)}
+                                disabled={!isAgreed || busy}
+                                onClick={start}
                             >
                                 Начать анкетирование
                             </button>
@@ -301,13 +244,17 @@ export const ScreeningPage = () => {
                     Анкетирование носит информационный характер и не является медицинской услугой или способом постановки диагноза. Результаты не заменяют консультацию врача.
                 </p>
 
-                {validationMessage && (
+                {validationMessage && getUnansweredQuestions(currentBlock).length > 0 && (
                     <p className={cls.validationMessage} role="alert">
                         {validationMessage}
                     </p>
                 )}
 
+                <p role="status" className={cls.introNote}>
+                    {busy ? "Сохраняем…" : "Учебный режим. Ответы сохраняются автоматически."}
+                </p>
                 <Question
+                    disabled={finishing}
                     currentBlock={currentBlock}
                     answers={answers}
                     onAnswer={handleAnswer}
@@ -325,6 +272,7 @@ export const ScreeningPage = () => {
                     {currentBlockIndex === blocks.length - 1 ? (
                         <button
                             className={cls.navButton}
+                            disabled={busy}
                             onClick={handleFinish}
                         >
                             Завершить
@@ -332,6 +280,7 @@ export const ScreeningPage = () => {
                     ) : (
                         <button
                             className={cls.navButton}
+                            disabled={busy}
                             onClick={handleNext}
                         >
                             Далее
