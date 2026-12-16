@@ -1,0 +1,31 @@
+.mobMenu {
+	height: 100%;
+	flex-grow: 1;
+	display: none;
+}
+
+.mobBurger {
+	display: flex;
+	padding: 0 15px;
+}
+
+.mobIcon {
+	width: 25px;
+	height: 22px;
+	stroke: var(--text-color);
+	cursor: pointer;
+	transition: stroke 0.3s;
+}
+
+.mobIcon:hover {
+	stroke: var(--color-black);
+}
+
+@media (max-width: 1200px) {
+	.mobMenu {
+		display: flex;
+		justify-content: end;
+		align-items: center;
+		flex-wrap: nowrap;
+	}
+}

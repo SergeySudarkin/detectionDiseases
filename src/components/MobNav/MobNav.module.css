@@ -1,0 +1,91 @@
+.mob {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	backdrop-filter: blur(15px);
+	translate: -100% 0;
+	transition: translate 0.3s;
+}
+
+.mobOpen {
+	translate: 0 0;
+}
+
+.mobNav,
+.mobButtons {
+	padding: 50px 0 50px 70px;
+}
+
+.mobNav {
+	position: relative;
+}
+
+.mobNav::after {
+	content: "";
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	width: 100vw;
+	translate: -50% 0;
+	border-bottom: 1px solid var(--text-color);
+}
+
+.mobList {
+	display: flex;
+	justify-content: start;
+	align-items: start;
+	flex-wrap: nowrap;
+	column-gap: 0;
+	row-gap: 40px;
+	flex-direction: column;
+}
+
+.mobItem {
+	font-size: 36px;
+	color: var(--text-color);
+	transition: color 0.3s;
+}
+
+.mobItem:hover {
+	color: var(--color-black);
+}
+
+.mobButtons {
+	font-size: 28px;
+	display: flex;
+	justify-content: start;
+	align-items: start;
+	column-gap: 0;
+	row-gap: 40px;
+	flex-direction: column;
+
+	button {
+		font-weight: 500;
+		text-transform: uppercase;
+	}
+}
+
+@media (max-width: 576px) {
+	.mobNav,
+	.mobButtons {
+		padding: 50px 0 50px 20px;
+	}
+
+	.mobItem {
+		font-size: 32px;
+	}
+
+	.mobButtons {
+		font-size: 24px;
+	}
+}
+
+@media (max-width: 440px) {
+	.mobItem {
+		font-size: 28px;
+	}
+
+	.mobButtons {
+		font-size: 20px;
+	}
+}

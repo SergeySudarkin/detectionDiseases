@@ -1,0 +1,13 @@
+.btn {
+	color: var(--text-color);
+	transition: color 0.3s;
+}
+
+.btn:hover {
+	color: var(--color-black);
+}
+
+.btn:disabled {
+	opacity: 0.5;
+	pointer-events: none;
+}

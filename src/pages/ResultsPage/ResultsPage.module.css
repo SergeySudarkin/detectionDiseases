@@ -1,0 +1,145 @@
+.results {
+	margin: 100px 0;
+	padding: 0 20px;
+	color: var(--color-black);
+}
+
+.wrapper {
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 30px;
+	background-color: var(--card-bg-color);
+	color: var(--screening-text-color);
+	border: 1px solid #dce5fa;
+	border-radius: 12px;
+	box-shadow: 0 10px 30px rgb(35 52 82 / 15%);
+}
+
+.title {
+	margin-bottom: 30px;
+	font-size: 30px;
+	font-weight: 600;
+	text-align: center;
+}
+
+.riskCard {
+	padding: 25px;
+	margin-bottom: 30px;
+	border-radius: 10px;
+	text-align: center;
+}
+
+.low {
+	background-color: #e2f3e9;
+	color: #26734d;
+}
+
+.medium {
+	background-color: #fff3d9;
+	color: #986a13;
+}
+
+.high {
+	background-color: #ffe8dc;
+	color: #b94d20;
+}
+
+.redFlag {
+	background-color: #ffe1e1;
+	color: #b42323;
+}
+
+.riskLabel {
+	margin-bottom: 10px;
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.score {
+	font-size: 38px;
+	font-weight: 700;
+}
+
+.score span {
+	font-size: 18px;
+	font-weight: 400;
+}
+
+.description,
+.redFlags {
+	margin-bottom: 25px;
+}
+
+.sectionTitle {
+	margin-bottom: 12px;
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.description p,
+.notice p {
+	line-height: 1.6;
+}
+
+.redFlags ul {
+	padding-left: 22px;
+}
+
+.redFlags li {
+	margin-bottom: 12px;
+	line-height: 1.5;
+}
+
+.notice {
+	padding: 18px;
+	margin-bottom: 30px;
+	background-color: rgb(103 143 242 / 10%);
+	border-left: 4px solid var(--form-el-color);
+	border-radius: 6px;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+}
+
+.button {
+	display: inline-block;
+	padding: 14px 24px;
+	border-radius: 10px;
+	background-color: var(--form-el-color);
+	color: var(--text-color);
+	font-weight: 600;
+	text-decoration: none;
+	text-align: center;
+	transition: background-color 0.2s ease;
+}
+
+.button:hover {
+	background-color: #17785f;
+}
+
+@media (max-width: 568px) {
+	.wrapper {
+		padding: 22px 18px;
+	}
+
+	.title {
+		font-size: 24px;
+	}
+
+	.riskLabel {
+		font-size: 16px;
+	}
+
+	.score {
+		font-size: 32px;
+	}
+
+	.actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}

@@ -1,0 +1,113 @@
+.workCard {
+}
+
+.card {
+	width: 240px;
+	background-color: rgba(255, 255, 255, 0.1);
+	border-radius: 20px;
+	padding: 25px 10px 15px;
+	display: flex;
+	justify-content: space-around;
+	align-items: center;
+	flex-wrap: nowrap;
+	flex-direction: column;
+	color: var(--color-black);
+}
+
+.card:hover {
+	cursor: pointer;
+	color: var(--text-color);
+	box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.1);
+	background-color: rgba(0, 0, 0, 0.1);
+	transition: all 0.3s;
+}
+
+.card:hover .cardIcon {
+	fill: var(--text-color);
+	stroke-color: var(--text-color);
+	color: var(--text-color);
+	transition: all 0.3s;
+}
+
+.cardScenario {
+	grid-area: scenario;
+}
+
+.cardFile {
+	grid-area: file;
+	justify-self: center;
+}
+
+.cardAnalysis {
+	grid-area: analysis;
+	justify-self: end;
+}
+
+.cardChart {
+	grid-area: chart;
+}
+
+.cardStethoscope {
+	grid-area: stethoscope;
+	justify-self: center;
+}
+
+.cardBook {
+	grid-area: book;
+	justify-self: end;
+}
+
+.cardIcon {
+	fill: var(--color-black);
+	stroke-color: var(--color-black);
+	color: var(--color-black);
+}
+
+.cardIconScenario {
+	width: 44px;
+	height: 42px;
+}
+
+.cardIconFile {
+	width: 44px;
+	height: 42px;
+}
+
+.cardIconAnalysis {
+	width: 29px;
+	height: 41px;
+}
+
+.cardIconChart {
+	width: 44px;
+	height: 42px;
+}
+
+.cardIconStethoscope {
+	width: 44px;
+	height: 42px;
+}
+
+.cardIconBook {
+	width: 44px;
+	height: 42px;
+}
+
+.cardTitle {
+	font-size: 18px;
+	font-weight: 500;
+	margin: 10px 0 15px;
+	text-align: center;
+}
+
+.cardDesc {
+	font-size: 16px;
+	font-weight: 300;
+	text-align: center;
+}
+
+@media (max-width: 820px) {
+	.card {
+		justify-self: center;
+	}
+}
