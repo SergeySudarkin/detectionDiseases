@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Outlet } from "react-router-dom";
+import { enqueue, drain, forget } from "./pendingAnswers";
 import * as api from "./screeningApi";
 import cls from "../pages/ScreeningPage/ScreeningPage.module.css";
 
@@ -7,9 +8,31 @@ const key = "screening.v1";
 
 async function load() {
     const quest = await api.questionnaire();
-    const session = JSON.parse(sessionStorage.getItem(key));
-    if (!session) return { quest };
+    let session;
+    try {
+        session = JSON.parse(sessionStorage.getItem(key));
+    } catch {
+        sessionStorage.removeItem(key);
+    }
+    if (typeof session?.id !== "string" || typeof session.session_token !== "string") {
+        return { quest };
+    }
+    if (!Number.isInteger(session.block) || !quest.blocks[session.block]) session.block = 0;
+    if (!Array.isArray(session.dismissed)) session.dismissed = [];
+    try {
+        await drain(session);
+    } catch (error) {
+        if (![409, 422].includes(error.status)) throw error;
+        session.recheck = true;
+        forget(session);
+    }
     const saved = await api.restore(session);
+    if (saved.answers) {
+        const missing = quest.blocks.findIndex(block =>
+            block.questions.some(q => q.required && !saved.answers[q.code]));
+        if (missing >= 0 && session.recheck) session.block = missing;
+        delete session.recheck;
+    }
     return { quest, session, ...saved };
 }
 
@@ -19,7 +42,6 @@ export function ScreeningProvider() {
     const [busy, setBusy] = useState(false);
     const [finishing, setFinishing] = useState(false);
     const locked = useRef(false);
-    const queue = useRef([]);
 
     useEffect(() => {
         let active = true;
@@ -36,7 +58,7 @@ export function ScreeningProvider() {
         setFinishing(false);
         setState({ quest: state.quest });
         setFailure(null);
-        queue.current = [];
+        forget(session);
     }
 
     async function run(task) {
@@ -47,8 +69,15 @@ export function ScreeningProvider() {
         try {
             await task();
         } catch (error) {
-            setFailure({ error, task });
+            if ([409, 422].includes(error.status) && session) {
+                forget(session);
+                remember({ ...session, recheck: true });
+                setFailure({ error });
+            } else {
+                setFailure({ error, task });
+            }
         } finally {
+            setFinishing(false);
             locked.current = false;
             setBusy(false);
         }
@@ -67,21 +96,13 @@ export function ScreeningProvider() {
         });
     }
 
-    // Сохраняем изменения по порядку. При сбое первый неподтверждённый ответ
-    // остаётся в очереди до повтора PUT.
-    async function flush() {
-        while (queue.current.length) {
-            const { code, value } = queue.current[0];
-            const saved = await api.save(session, code, value);
-            queue.current.shift();
-            setState(prev => ({ ...prev, flags: saved.red_flag_codes }));
-        }
-    }
-
     function handleAnswer(code, value) {
+        if (finishing) return;
+        enqueue(session, code, value);
         setState(prev => ({ ...prev, answers: { ...prev.answers, [code]: value } }));
-        queue.current.push({ code, value });
-        run(flush);
+        run(() => drain(session, saved => {
+            setState(prev => ({ ...prev, flags: saved.red_flag_codes }));
+        }));
     }
 
     function finish() {
@@ -93,16 +114,20 @@ export function ScreeningProvider() {
     }
 
     if (failure || !state) {
-        const expired = [401, 403, 404, 409].includes(failure?.error.status);
+        const expired = failure?.error.sessionUnavailable;
         return <section className={cls.quest}>
             <div className={cls.wrapperDisclaimer}>
                 {!failure ? <p role="status">Загружаем анкету…</p> : <>
                     <p role="alert" className={cls.introText}>
                         {expired ? "Сессия недоступна. Начните новую анкету." :
+                            failure.error.status === 422 ? "Проверьте ответы. Загрузите сохранённую анкету." :
                             "Сервер не подтвердил операцию. Проверьте соединение и повторите попытку."}
                     </p>
                     <button className={cls.startButton} onClick={() => {
-                        if (expired) sessionStorage.removeItem(key);
+                        if (expired) {
+                            forget(JSON.parse(sessionStorage.getItem(key)));
+                            sessionStorage.removeItem(key);
+                        }
                         if (!expired && failure.task) run(failure.task);
                         else window.location.reload();
                     }}>{expired ? "Новая анкета" : "Повторить"}</button>

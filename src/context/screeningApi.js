@@ -11,6 +11,11 @@ async function request(path, { session, method = "GET", data, pdf = false } = {}
     if (!response.ok) {
         const error = new Error("HTTP " + response.status);
         error.status = response.status;
+        error.sessionUnavailable = session && !pdf && (
+            [401, 403].includes(response.status) ||
+            (response.status === 404 && (method === "PUT" || path === sessions + "/" + session.id)) ||
+            (response.status === 422 && path === sessions + "/" + session.id)
+        );
         throw error;
     }
     if (!pdf) return response.json();
@@ -32,7 +37,7 @@ export const save = (session, code, answer) =>
 export async function restore(session) {
     const { status } = await call(session, "");
     if (status === "completed") return { result: await call(session, "/result") };
-    if (status !== "in_progress") throw Object.assign(new Error(status), { status: 409 });
+    if (status !== "in_progress") throw Object.assign(new Error(status), { sessionUnavailable: true });
     const data = await call(session, "/answers");
     return {
         answers: Object.fromEntries(data.answers.map(item => [item.question_code, item.answer])),

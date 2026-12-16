@@ -17,21 +17,21 @@ import { ScreeningProvider } from "./context/ScreeningContext";
 function App() {
     return (
         <BrowserRouter>
-                <ScrollToAnchor />
+            <ScrollToAnchor />
 
-                <Routes>
-                    <Route element={<MainLayout />}>
-                        <Route path="/" element={<HomePage />} />
-                        <Route path="/login" element={<AuthPage />} />
-                        <Route path="/register" element={<AuthPage />} />
-                        <Route path="/account" element={<AccountPage />} />
-                        <Route element={<ScreeningProvider />}>
-                            <Route path="/screening" element={<ScreeningPage />} />
-                            <Route path="/results" element={<ResultsPage />} />
-                        </Route>
-                        <Route path="*" element={<NotFoundPage />} />
+            <Routes>
+                <Route element={<MainLayout />}>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/login" element={<AuthPage />} />
+                    <Route path="/register" element={<AuthPage />} />
+                    <Route path="/account" element={<AccountPage />} />
+                    <Route element={<ScreeningProvider />}>
+                        <Route path="/screening" element={<ScreeningPage />} />
+                        <Route path="/results" element={<ResultsPage />} />
                     </Route>
-                </Routes>
+                    <Route path="*" element={<NotFoundPage />} />
+                </Route>
+            </Routes>
         </BrowserRouter>
     );
 }
