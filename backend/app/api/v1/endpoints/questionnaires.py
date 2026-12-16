@@ -50,36 +50,36 @@ async def get_questionnaire(
 
 
 
-@router.post(
-    "/{questionnaire_id}/validate-answer",
-    response_model=ScreeningAnswerValidation,
-)
-async def validate_answer(
-    questionnaire_id: str,
-    data: ScreeningAnswerInput,
-    loader: QuestionnaireLoaderDep,
-):
-    questionnaire = loader.get(questionnaire_id)
+# @router.post(
+#     "/{questionnaire_id}/validate-answer",
+#     response_model=ScreeningAnswerValidation,
+# )
+# async def validate_answer(
+#     questionnaire_id: str,
+#     data: ScreeningAnswerInput,
+#     loader: QuestionnaireLoaderDep,
+# ):
+#     questionnaire = loader.get(questionnaire_id)
 
-    if questionnaire is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Questionnaire not found",
-        )
+#     if questionnaire is None:
+#         raise HTTPException(
+#             status_code=404,
+#             detail="Questionnaire not found",
+#         )
 
-    try:
-        validated = AnswerValidator.validate(
-            questionnaire,
-            data,
-        )
-    except AnswerValidationError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail=str(exc),
-        ) from exc
+#     try:
+#         validated = AnswerValidator.validate(
+#             questionnaire,
+#             data,
+#         )
+#     except AnswerValidationError as exc:
+#         raise HTTPException(
+#             status_code=422,
+#             detail=str(exc),
+#         ) from exc
 
-    return ScreeningAnswerValidation(
-        question_code=validated.question_code,
-        answer=validated.answer,
-        questionnaire_id=questionnaire.id,
-    )
+#     return ScreeningAnswerValidation(
+#         question_code=validated.question_code,
+#         answer=validated.answer,
+#         questionnaire_id=questionnaire.id,
+#     )

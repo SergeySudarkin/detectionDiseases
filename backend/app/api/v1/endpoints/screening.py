@@ -8,6 +8,7 @@ from fastapi import (
     HTTPException,
     Security,
     status,
+    Response,
 )
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,9 +24,21 @@ from app.api.dependencies import QuestionnaireLoaderDep
 from app.schemas.screening import (
     ScreeningAnswerSave,
     ScreeningAnswerSaved,
+    ScreeningAnswersResponse,
+    ScreeningAnswerItem,
 )
 from app.services.answer_validator import AnswerValidationError
 from app.services.scoring_engine import ScoringError
+from app.schemas.screening import ScreeningResultResponse
+from app.services.scoring_engine import IncompleteQuestionnaireError
+from app.services.screening_service import ScreeningResultNotFound
+
+from app.services.screening_pdf_service import (
+    generate_screening_pdf,
+)
+from app.services.screening_service import (
+    ScreeningResultNotFound,
+)
 
 
 router = APIRouter(
@@ -42,6 +55,17 @@ guest_bearer = HTTPBearer(
     scheme_name="GuestSessionToken",
     description="Токен гостевой сессии",
 )
+
+def parse_guest_token(
+    credentials: HTTPAuthorizationCredentials,
+) -> UUID:
+    try:
+        return UUID(credentials.credentials)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid session token",
+        ) from exc
 
 
 @router.post(
@@ -179,3 +203,248 @@ async def save_screening_answer(
         red_flag_codes=result.red_flag_codes,
     )
 
+
+@router.post(
+    "/sessions/{session_id}/complete",
+    response_model=ScreeningResultResponse,
+)
+async def complete_screening_session(
+    session_id: UUID,
+    db: DbSession,
+    loader: QuestionnaireLoaderDep,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials,
+        Security(guest_bearer),
+    ],
+):
+    session_token = parse_guest_token(credentials)
+
+    questionnaire = loader.get("rheuma_screening_v1")
+    if questionnaire is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Questionnaire unavailable",
+        )
+
+    service = ScreeningService(db)
+
+    try:
+        result = await service.complete_session(
+            session_id=session_id,
+            session_token=session_token,
+            questionnaire=questionnaire,
+        )
+    except ScreeningSessionNotFound as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found",
+        ) from exc
+    except ScreeningSessionNotActive as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Session is not in progress",
+        ) from exc
+    except IncompleteQuestionnaireError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc),
+        ) from exc
+
+    level = (
+        result.level.value
+        if hasattr(result.level, "value")
+        else result.level
+    )
+
+    return ScreeningResultResponse(
+        session_id=session_id,
+        status="completed",
+        total_score=result.total_score,
+        block_scores=result.block_scores,
+        level=level,
+        red_flag_codes=result.red_flag_codes,
+        weights_version=result.weights_version,
+    )
+
+
+@router.get(
+    "/sessions/{session_id}/result",
+    response_model=ScreeningResultResponse,
+)
+async def get_screening_result(
+    session_id: UUID,
+    db: DbSession,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials,
+        Security(guest_bearer),
+    ],
+):
+    session_token = parse_guest_token(credentials)
+    service = ScreeningService(db)
+
+    try:
+        result = await service.get_session_result(
+            session_id=session_id,
+            session_token=session_token,
+        )
+    except ScreeningSessionNotFound as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found",
+        ) from exc
+    except ScreeningSessionNotActive as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Session is not completed",
+        ) from exc
+    except ScreeningResultNotFound as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Result not found",
+        ) from exc
+
+    level = (
+        result.level.value
+        if hasattr(result.level, "value")
+        else result.level
+    )
+
+    return ScreeningResultResponse(
+        session_id=session_id,
+        status="completed",
+        total_score=result.total_score,
+        block_scores=result.block_scores,
+        level=level,
+        red_flag_codes=result.red_flag_codes,
+        weights_version=result.weights_version,
+    )
+
+
+@router.get(
+    "/sessions/{session_id}/answers",
+    response_model=ScreeningAnswersResponse,
+)
+async def get_screening_answers(
+    session_id: UUID,
+    db: DbSession,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials,
+        Security(guest_bearer),
+    ],
+    response: Response,
+):
+    response.headers["Cache-Control"] = "no-store"
+
+    session_token = parse_guest_token(credentials)
+
+    service = ScreeningService(db)
+
+    try:
+        answers = await service.get_session_answers(
+            session_id=session_id,
+            session_token=session_token,
+        )
+
+    except ScreeningSessionNotFound as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found",
+        ) from exc
+
+    return ScreeningAnswersResponse(
+        session_id=session_id,
+        answers=answers,
+    )
+
+
+@router.get(
+    "/sessions/{session_id}/report.pdf",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {
+                "application/pdf": {}
+            },
+            "description": "PDF screening report",
+        }
+    },
+)
+async def download_screening_report(
+    session_id: UUID,
+    db: DbSession,
+    loader: QuestionnaireLoaderDep,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials,
+        Security(guest_bearer),
+    ],
+):
+    session_token = parse_guest_token(credentials)
+
+    questionnaire = loader.get("rheuma_screening_v1")
+
+    if questionnaire is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Questionnaire unavailable",
+        )
+
+    service = ScreeningService(db)
+
+    try:
+        # Метод уже проверяет токен и status=completed.
+        result = await service.get_session_result(
+            session_id=session_id,
+            session_token=session_token,
+        )
+
+        # Получаем ответы той же гостевой сессии.
+        answers = await service.get_session_answers(
+            session_id=session_id,
+            session_token=session_token,
+        )
+
+    except ScreeningSessionNotFound as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found",
+        ) from exc
+
+    except ScreeningSessionNotActive as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Session is not completed",
+        ) from exc
+
+    except ScreeningResultNotFound as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Result not found",
+        ) from exc
+
+    level = (
+        result.level.value
+        if hasattr(result.level, "value")
+        else result.level
+    )
+
+    pdf_bytes = generate_screening_pdf(
+        questionnaire=questionnaire,
+        answers=answers,
+        total_score=result.total_score,
+        block_scores=result.block_scores,
+        level=level,
+        red_flag_codes=result.red_flag_codes or [],
+        weights_version=result.weights_version,
+    )
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition":
+                'attachment; filename="screening-report.pdf"',
+            "Cache-Control": "no-store",
+            "Pragma": "no-cache",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

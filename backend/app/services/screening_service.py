@@ -12,8 +12,18 @@ from app.schemas.screening import ScreeningAnswerSave, ScreeningAnswerInput
 from app.services.answer_validator import AnswerValidator
 from app.models.screening_result import ScreeningResult
 from app.services.scoring_engine import ScoringEngine
+from datetime import datetime, timezone
 
+from sqlalchemy import select
+from app.services.scoring_engine import (
+    ScoringEngine,
+    IncompleteQuestionnaireError,
+)
 
+from app.schemas.screening import ScreeningAnswerItem
+
+class ScreeningResultNotFound(Exception):
+    pass
 
 @dataclass(frozen=True)
 class SavedAnswerResult:
@@ -223,5 +233,190 @@ class ScreeningService:
             red_flag=bool(score.red_flag_codes),
             red_flag_codes=score.red_flag_codes,
         )
+
+    
+    async def complete_session(
+        self,
+        session_id: UUID,
+        session_token: UUID,
+        questionnaire: Questionnaire,
+    ) -> ScreeningResult:
+
+        engine = ScoringEngine(questionnaire)
+
+        async with self.session.begin():
+            # Блокируем сессию, чтобы нельзя было
+            # одновременно завершить её и изменить ответ.
+            screening = (
+                await self.session.execute(
+                    select(ScreeningSession)
+                    .where(
+                        ScreeningSession.id == session_id,
+                        ScreeningSession.session_token == session_token,
+                        ScreeningSession.user_id.is_(None),
+                    )
+                    .with_for_update()
+                )
+            ).scalar_one_or_none()
+
+            if screening is None:
+                raise ScreeningSessionNotFound()
+
+            status = screening.status
+            if hasattr(status, "value"):
+                status = status.value
+
+            if status != "in_progress":
+                raise ScreeningSessionNotActive()
+
+            # Загружаем все ответы.
+            rows = (
+                await self.session.execute(
+                    select(
+                        ScreeningAnswer.question_code,
+                        ScreeningAnswer.value,
+                    ).where(
+                        ScreeningAnswer.session_id == session_id
+                    )
+                )
+            ).all()
+
+            answers = {
+                code: value["answer"]
+                for code, value in rows
+            }
+
+            # Получаем ранее сохранённый результат
+            # (он мог появиться после красного флага).
+            existing_result = (
+                await self.session.execute(
+                    select(ScreeningResult).where(
+                        ScreeningResult.session_id == session_id
+                    )
+                )
+            ).scalar_one_or_none()
+
+            previous_flags = (
+                set(existing_result.red_flag_codes or [])
+                if existing_result is not None
+                else set()
+            )
+
+            # Требуем все обязательные ответы.
+            score = engine.calculate(
+                answers,
+                require_complete=True,
+                previous_red_flag_codes=previous_flags,
+            )
+
+            if score.level is None:
+                raise ValueError(
+                    "Completed questionnaire has no level"
+                )
+
+            # Создаём или обновляем итоговый результат.
+            if existing_result is None:
+                result = ScreeningResult(
+                    session_id=session_id,
+                    block_scores=score.block_scores,
+                    total_score=score.total_score,
+                    red_flag_codes=score.red_flag_codes,
+                    level=score.level,
+                    weights_version=score.weights_version,
+                )
+                self.session.add(result)
+            else:
+                result = existing_result
+                result.block_scores = score.block_scores
+                result.total_score = score.total_score
+                result.red_flag_codes = score.red_flag_codes
+                result.level = score.level
+                result.weights_version = score.weights_version
+
+            # Завершаем сессию.
+            screening.status = "completed"
+            screening.completed_at = datetime.now(timezone.utc)
+
+            await self.session.flush()
+
+            # Получаем простые значения до закрытия транзакции.
+            # ORM-объект остаётся доступен, пока session не закрыта.
+
+        return result
+
+    
+    async def get_session_result(
+        self,
+        session_id: UUID,
+        session_token: UUID,
+    ) -> ScreeningResult:
+
+        screening = await self.get_guest_session(
+            session_id=session_id,
+            session_token=session_token,
+        )
+
+        if screening is None:
+            raise ScreeningSessionNotFound()
+
+        status = screening.status
+        if hasattr(status, "value"):
+            status = status.value
+
+        if status != "completed":
+            raise ScreeningSessionNotActive()
+
+        result = (
+            await self.session.execute(
+                select(ScreeningResult).where(
+                    ScreeningResult.session_id == session_id
+                )
+            )
+        ).scalar_one_or_none()
+
+        if result is None:
+            raise ScreeningResultNotFound()
+
+        return result
+
+
+    async def get_session_answers(
+        self,
+        session_id: UUID,
+        session_token: UUID,
+    ) -> list[ScreeningAnswerItem]:
+
+        # Проверка права доступа.
+        screening = await self.get_guest_session(
+            session_id=session_id,
+            session_token=session_token,
+        )
+
+        if screening is None:
+            raise ScreeningSessionNotFound()
+
+        # Получаем только ответы этой сессии.
+        stmt = (
+            select(
+                ScreeningAnswer.question_code,
+                ScreeningAnswer.value,
+            )
+            .where(
+                ScreeningAnswer.session_id == session_id
+            )
+            .order_by(ScreeningAnswer.id)
+        )
+
+        rows = (await self.session.execute(stmt)).all()
+
+        return [
+            ScreeningAnswerItem(
+                question_code=question_code,
+                answer=value["answer"],
+            )
+            for question_code, value in rows
+        ]
+
+
 
 

@@ -1,4 +1,6 @@
 
+from typing import Literal
+from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
 
@@ -34,3 +36,25 @@ class ScreeningAnswerSaved(BaseModel):
     red_flag_codes: list[str]
     saved: bool = True
 
+class ScreeningResultResponse(BaseModel):
+    session_id: UUID
+    status: Literal["completed"]
+    total_score: int
+    block_scores: dict[str, int]
+    level: Literal[
+        "low",
+        "medium",
+        "high",
+        "red_flag",
+    ]
+    red_flag_codes: list[str]
+    weights_version: str
+
+class ScreeningAnswerItem(BaseModel):
+    question_code: str
+    answer: str
+
+
+class ScreeningAnswersResponse(BaseModel):
+    session_id: UUID
+    answers: list[ScreeningAnswerItem]
