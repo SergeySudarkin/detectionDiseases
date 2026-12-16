@@ -20,11 +20,7 @@
 
 	--form-el-color: #219679;
 
-	--screening-text-color: #f5f7fc;
-	--screening-muted: #cdd7e6;
-	--screening-accent: #50dfb9;
-	--screening-error: #ffb4b4;
-	--screening-button: #146c56;
+	--screening-text-color: #253452;
 
 	font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
 	/* line-height: 1.5; */
@@ -72,10 +68,6 @@ main {
 	--btn-text-color: #57c4dc;
 
 	--card-bg-color: #343a46;
-	--screening-text-color: #f5f7fc;
-	--screening-muted: #cdd7e6;
-	--screening-accent: #50dfb9;
-	--screening-error: #ffb4b4;
 	--green-color: #219679;
 }
 
@@ -88,10 +80,6 @@ main {
 		--btn-text-color: #fff;
 
 		--card-bg-color: #ebedf0;
-		--screening-text-color: #253452;
-		--screening-muted: #485970;
-		--screening-accent: #146c56;
-		--screening-error: #a3202c;
 		--green-color: #219679;
 	}
 }

@@ -46,7 +46,7 @@
 }
 
 .answer input:focus-visible + .radio {
-	outline: 3px solid var(--screening-text-color);
+	outline: 3px solid #1854b4;
 	outline-offset: 4px;
 }
 
@@ -59,19 +59,19 @@
 	height: 20px;
 	flex-shrink: 0;
 
-	border: 2px solid var(--screening-muted);
+	border: 2px solid var(--btn-bg-color);
 	border-radius: 50%;
 	transition: border-color 0.2s;
 }
 
 .answer input:checked + .radio {
-	border-color: var(--screening-accent);
+	border-color: var(--green-color);
 }
 
 .answer input:checked + .radio::after {
 	content: "";
 	width: 10px;
 	height: 10px;
-	background-color: var(--screening-accent);
+	background-color: var(--green-color);
 	border-radius: 50%;
 }
