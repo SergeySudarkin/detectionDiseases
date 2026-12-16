@@ -265,3 +265,51 @@ test("Все флаги без связи и восстановление оче
     expect(saved.red_flag_codes).toEqual(["V1", "V2", "V3", "V4"]);
     expect(saved.answers.map(item => item.answer)).toEqual(["no", "no", "no", "no"]);
 });
+
+// Check the browser's resolved colors, including the theme and CSS inheritance.
+async function contrast(locator, property = "color") {
+    return locator.evaluate((element, property) => {
+        function luminance(rgb) {
+            const [r, g, b] = rgb.match(/\d+/g).map(Number).map(n => n / 255)
+                .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+        let parent = element;
+        while (getComputedStyle(parent).backgroundColor === "rgba(0, 0, 0, 0)") {
+            parent = parent.parentElement;
+        }
+        const bg = luminance(getComputedStyle(parent).backgroundColor);
+        const fg = luminance(getComputedStyle(element)[property]);
+        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    }, property);
+}
+
+for (const colorScheme of ["dark", "light"]) {
+    test("Контраст анкеты и ширина шапки — " + colorScheme, async ({page}) => {
+        await page.emulateMedia({colorScheme});
+        await start(page);
+        for (const width of [1201, 1280, 1366, 1440, 360]) {
+            await page.setViewportSize({width, height: 900});
+            expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        }
+        const first = page.getByRole("group").first();
+        const radio = first.locator('input[value="yes"] + span');
+        for (const text of [
+            first.locator("legend"), first.getByText("Да", {exact:true}),
+            page.getByText("Блок 1 из 4"), page.getByRole("status"),
+            page.getByText(/Анкетирование носит информационный характер/),
+            button(page, "A"), button(page, "B"),
+        ]) {
+            expect(await contrast(text)).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(await contrast(radio, "borderTopColor")).toBeGreaterThanOrEqual(3);
+        await select(page, "A1", "yes");
+        await expect(button(page, "Далее")).toBeEnabled();
+        await radio.evaluate(node => Promise.all(node.getAnimations().map(a => a.finished)));
+        expect(await contrast(radio, "borderTopColor")).toBeGreaterThanOrEqual(3);
+        await button(page, "G").click();
+        await button(page, "Завершить").click();
+        await expect(page.getByRole("alert")).toBeVisible();
+        expect(await contrast(page.getByRole("alert"))).toBeGreaterThanOrEqual(4.5);
+    });
+}

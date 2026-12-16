@@ -86,13 +86,14 @@
 	color: var(--color-black);
 }
 
-@media (max-width: 1280px) {
+@media (max-width: 1400px) {
 	.logo {
-		padding: 0 40px;
+		padding: 0 20px;
 	}
 
 	.menuList {
-		padding: 0 40px;
+		column-gap: 3vw;
+		padding: 0 20px;
 		justify-content: center;
 	}
 }
