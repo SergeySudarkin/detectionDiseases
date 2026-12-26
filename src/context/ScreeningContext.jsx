@@ -120,10 +120,14 @@ function FormSession({ formId }) {
         if (finishing) return;
         enqueue(session, code, value);
         const question = state.quest.blocks[session.block].questions.find(q => q.code === code);
-        if (question?.red_flag && value === "yes" && !session.dismissed.includes(code)) {
-            const alert = { code, text: state.quest.urgent_text };
-            sessionStorage.setItem(warningKey, JSON.stringify(alert));
-            setWarning(alert);
+        if (question?.red_flag) {
+            if (value === "yes" && !session.dismissed.includes(code)) {
+                const alert = { code, text: state.quest.urgent_text };
+                sessionStorage.setItem(warningKey, JSON.stringify(alert));
+                setWarning(alert);
+            } else if (value !== "yes" && session.dismissed.includes(code)) {
+                remember({ ...session, dismissed: session.dismissed.filter(flag => flag !== code) });
+            }
         }
         setState(prev => ({ ...prev, answers: { ...prev.answers, [code]: value } }));
         run(() => drain(session, saved => {
@@ -176,7 +180,9 @@ function FormSession({ formId }) {
         ...state, search, busy, finishing, start, finish, handleAnswer, resetScreening,
         currentBlockIndex: session?.block ?? 0,
         setCurrentBlockIndex: block => remember({ ...session, block }),
-        pendingRedFlag: warning?.code || state.flags?.find(code => !session.dismissed.includes(code)),
+        pendingRedFlag: warning?.code || state.flags?.find(
+            code => state.answers?.[code] === "yes" && !session.dismissed.includes(code)
+        ),
         dismiss: code => {
             clearWarning();
             remember({ ...session, dismissed: [...session.dismissed, code] });

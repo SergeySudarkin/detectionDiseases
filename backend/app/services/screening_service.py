@@ -141,22 +141,7 @@ class ScreeningService:
             if current_status != "in_progress":
                 raise ScreeningSessionNotActive()
 
-            # 4. Получаем ранее зафиксированный результат.
-            existing_result = (
-                await self.session.execute(
-                    select(ScreeningResult).where(
-                        ScreeningResult.session_id == session_id
-                    )
-                )
-            ).scalar_one_or_none()
-
-            previous_flags = (
-                set(existing_result.red_flag_codes or [])
-                if existing_result is not None
-                else set()
-            )
-
-            # 5. Сохраняем или обновляем ответ.
+            # 4. Сохраняем или обновляем ответ.
             insert_stmt = pg_insert(ScreeningAnswer).values(
                 session_id=session_id,
                 question_code=question_code,
@@ -177,7 +162,7 @@ class ScreeningService:
 
             await self.session.execute(upsert_stmt)
 
-            # 6. Получаем все текущие ответы сессии.
+            # 5. Получаем все текущие ответы сессии.
             answers_stmt = select(
                 ScreeningAnswer.question_code,
                 ScreeningAnswer.value,
@@ -194,51 +179,14 @@ class ScreeningService:
                 for code, value in rows
             }
 
-            # 7. Рассчитываем промежуточный результат.
-            score = engine.calculate(
-                answers,
-                previous_red_flag_codes=previous_flags,
-            )
-
-            # 8. При наличии красного флага немедленно
-            # фиксируем результат в PostgreSQL.
-            if score.red_flag_codes:
-
-                if existing_result is None:
-                    existing_result = ScreeningResult(
-                        session_id=session_id,
-                        block_scores=score.block_scores,
-                        total_score=score.total_score,
-                        red_flag_codes=score.red_flag_codes,
-                        level="red_flag",
-                        weights_version=score.weights_version,
-                    )
-
-                    self.session.add(existing_result)
-
-                else:
-                    existing_result.block_scores = (
-                        score.block_scores
-                    )
-                    existing_result.total_score = (
-                        score.total_score
-                    )
-                    existing_result.red_flag_codes = (
-                        score.red_flag_codes
-                    )
-                    existing_result.level = "red_flag"
-                    existing_result.weights_version = (
-                        score.weights_version
-                    )
-
-                await self.session.flush()
+            red_flag_codes = engine.get_red_flag_codes(answers)
 
         return SavedAnswerResult(
             question_code=question_code,
             answer=answer,
             weighted_score=weight,
-            red_flag=bool(score.red_flag_codes),
-            red_flag_codes=score.red_flag_codes,
+            red_flag=bool(red_flag_codes),
+            red_flag_codes=red_flag_codes,
         )
 
     
@@ -303,17 +251,10 @@ class ScreeningService:
                 )
             ).scalar_one_or_none()
 
-            previous_flags = (
-                set(existing_result.red_flag_codes or [])
-                if existing_result is not None
-                else set()
-            )
-
             # Требуем все обязательные ответы.
             score = engine.calculate(
                 answers,
                 require_complete=True,
-                previous_red_flag_codes=previous_flags,
             )
 
             if score.level is None:
@@ -386,18 +327,6 @@ class ScreeningService:
 
         return result
 
-
-    async def get_saved_flags(self, session_id: UUID, session_token: UUID) -> list[str]:
-        flags = await self.session.scalar(
-            select(ScreeningResult.red_flag_codes)
-            .join(ScreeningSession)
-            .where(
-                ScreeningSession.id == session_id,
-                ScreeningSession.session_token == session_token,
-                ScreeningSession.user_id.is_(None),
-            )
-        )
-        return flags or []
 
     async def get_session_answers(
         self,

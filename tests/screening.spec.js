@@ -133,7 +133,7 @@ test("Возврат с дисклеймера открывает предыду
     await expect(page).toHaveURL("/library");
 });
 
-test("Сбой PUT, сохранение флагов и предупреждения после перезагрузки", async ({ page, request }) => {
+test("Предупреждение после сбоя PUT и результат по последним ответам", async ({ page, request }) => {
     const session = await start(page);
     await page.route("**/answers/V1", route => route.abort(), { times: 1 });
     await button(page, "V").click();
@@ -147,6 +147,12 @@ test("Сбой PUT, сохранение флагов и предупрежде�
     await select(page, "V1", "no");
     await expect(button(page, "Далее")).toBeEnabled();
     await page.reload();
+    await expect(page.locator('input[name="V1"][value="no"]')).toBeChecked();
+    await select(page, "V1", "yes");
+    await expect(resume).toBeVisible();
+    await resume.click();
+    await select(page, "V1", "no");
+    await expect(button(page, "Далее")).toBeEnabled();
     await select(page, "V2", "yes");
     await resume.click();
     await select(page, "V3", "no");
@@ -154,7 +160,7 @@ test("Сбой PUT, сохранение флагов и предупрежде�
     const path = base + "/" + session.id;
     const headers = { Authorization: "Bearer " + session.session_token };
     const saved = await (await request.get(path + "/answers", { headers })).json();
-    expect(saved.red_flag_codes).toEqual(["V1", "V2"]);
+    expect(saved.red_flag_codes).toEqual(["V2"]);
     const form = await (await request.get("/api/v1/questionnaires/rheuma_screening_v1")).json();
     for (const q of form.blocks.flatMap(b => b.questions)) {
         if (saved.answers.some(item => item.question_code === q.code)) continue;
@@ -165,7 +171,7 @@ test("Сбой PUT, сохранение флагов и предупрежде�
     }
     const result = await (await request.post(path + "/complete", { headers })).json();
     expect(result.level).toBe("red_flag");
-    expect(result.red_flag_codes).toEqual(["V1", "V2"]);
+    expect(result.red_flag_codes).toEqual(["V2"]);
     await page.reload();
     await expect(page.getByText("Требуется срочная медицинская оценка", {exact: true})).toBeVisible();
     await expect(page.getByText(mainQuestionnaire.result_texts.red_flag, {exact:true})).toBeVisible();
@@ -256,14 +262,15 @@ test("Отдельная синтетическая шкала, восстано
     await button(page, "Завершить").click();
     await expect(page.getByText(/demo-v1/)).toBeVisible();
     await page.reload();
-    await expect(page.getByText(/Флаги учитывают/)).toBeVisible();
+    await expect(page.getByText("Высокий уровень настороженности", {exact:true})).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Обнаруженные красные флаги"})).toHaveCount(0);
     await expect(page.getByText("4 балла", {exact:true})).toHaveCount(2);
     const pending = page.waitForEvent("download");
     await button(page, "Скачать PDF").click();
     const pdf = await readFile(await (await pending).path());
     if (env.PDF_TO_TEXT) {
         const text = execFileSync(env.PDF_TO_TEXT, ["-", "-"], { input: pdf, encoding: "utf8" });
-        expect(text).toContain("Флаги учитывают");
+        expect(text).not.toContain("Зафиксированные красные флаги");
         expect(text).toContain("demo-v1");
         expect(text).toContain("Ответ: Нет");
     }
@@ -289,6 +296,6 @@ test("Все флаги без связи и восстановление оче
         await expect(button(page, "Далее")).toBeEnabled();
     }
     const saved = await (await request.get(base + "/" + session.id + "/answers", {headers})).json();
-    expect(saved.red_flag_codes).toEqual(["V1", "V2", "V3", "V4"]);
+    expect(saved.red_flag_codes).toEqual([]);
     expect(saved.answers.map(item => item.answer)).toEqual(["no", "no", "no", "no"]);
 });

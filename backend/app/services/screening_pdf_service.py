@@ -192,11 +192,6 @@ def generate_screening_pdf(
             )
         )
 
-        story.append(Paragraph(
-            "Флаги учитывают все ответы «Да» за время прохождения, "
-            "даже если позже ответ изменён. Ниже приведены последние ответы.", body
-        ))
-
     result_texts = questionnaire.result_texts or {}
     explanation = result_texts.get(level, "Результат учебной шкалы.")
 

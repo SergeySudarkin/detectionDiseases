@@ -29,7 +29,7 @@ from app.schemas.screening import (
 )
 from app.models.access_audit import AccessAudit
 from app.models.enums import AuditAction
-from app.services.scoring_engine import ScoringError
+from app.services.scoring_engine import ScoringEngine, ScoringError
 from app.schemas.screening import ScreeningResultResponse
 from app.services.scoring_engine import IncompleteQuestionnaireError
 
@@ -344,12 +344,16 @@ async def get_screening_result(
 async def get_screening_answers(
     session_id: UUID,
     db: DbSession,
+    loader: QuestionnaireLoaderDep,
     guest: Guest,
     response: Response,
 ):
     response.headers["Cache-Control"] = "no-store"
 
-    session_token, _ = guest
+    session_token, form_id = guest
+    questionnaire = loader.get(form_id)
+    if questionnaire is None:
+        raise HTTPException(503, "Questionnaire unavailable")
 
     service = ScreeningService(db)
 
@@ -366,7 +370,9 @@ async def get_screening_answers(
         ) from exc
 
     return ScreeningAnswersResponse(
-        red_flag_codes=await service.get_saved_flags(session_id, session_token),
+        red_flag_codes=ScoringEngine(questionnaire).get_red_flag_codes({
+            item.question_code: item.answer for item in answers
+        }),
         session_id=session_id,
         answers=answers,
     )

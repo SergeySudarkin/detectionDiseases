@@ -82,9 +82,6 @@ export const ResultsPage = () => {
                             Обнаруженные красные флаги
                         </h3>
 
-                        {!isMainForm && (
-                            <p>Флаги учитывают все ответы «Да» за время прохождения, даже если позже ответ изменён.</p>
-                        )}
                         <ul>
                             {result.red_flag_codes.map((code) => (
                                 <li key={code}>

@@ -122,14 +122,11 @@ def test_red_flag_priority(engine):
     assert result.red_flag_codes == ["V1"]
 
 
-def test_red_flag_remains_after_continuation(engine):
-    result = engine.calculate(
-        {"A1": "yes", "V1": "no"},
-        previous_red_flag_codes={"V1"},
-    )
+def test_red_flag_uses_current_answers(engine):
+    result = engine.calculate({"V1": "no", "V2": "yes"})
 
     assert result.level == "red_flag"
-    assert "V1" in result.red_flag_codes
+    assert result.red_flag_codes == ["V2"]
 
 
 def test_incomplete_questionnaire(engine):
@@ -164,14 +161,16 @@ def test_thresholds(engine, total, level):
 
 
 @pytest.mark.parametrize("code", ["V1", "V2", "V3", "V4"])
-def test_each_flag_overrides_high_after_change(engine, code):
+def test_each_flag_stops_overriding_high_when_cleared(engine, code):
     answers = make_complete_answers(engine, choose_max=True)
     answers[code] = "yes"
     first = engine.calculate(answers)
+    assert first.level == "red_flag"
     assert first.red_flag_codes == [code]
     answers[code] = "no"
-    result = engine.calculate(answers, previous_red_flag_codes=set(first.red_flag_codes))
-    assert (result.total_score, result.level) == (29, "red_flag")
+    result = engine.calculate(answers, require_complete=True)
+    assert (result.total_score, result.level) == (29, "high")
+    assert result.red_flag_codes == []
 
 
 def test_demo_scale():
