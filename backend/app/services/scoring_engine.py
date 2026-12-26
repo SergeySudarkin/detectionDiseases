@@ -161,12 +161,18 @@ class ScoringEngine:
 
         return weight
 
+    def get_red_flag_codes(self, answers: Mapping[str, str]) -> list[str]:
+        return sorted(
+            code
+            for code, answer in answers.items()
+            if code in self.red_flag_question_codes and answer == "yes"
+        )
+
     def calculate(
         self,
         answers: Mapping[str, str],
         *,
         require_complete: bool = False,
-        previous_red_flag_codes: set[str] | None = None,
     ) -> ScoringResult:
         """
         Рассчитать результат по ответам.
@@ -174,9 +180,6 @@ class ScoringEngine:
         require_complete:
             True — требовать все обязательные ответы.
 
-        previous_red_flag_codes:
-            Ранее зафиксированные красные флаги
-            из доверенного состояния сессии.
         """
 
         for question_code, answer in answers.items():
@@ -214,26 +217,7 @@ class ScoringEngine:
 
         total_score = sum(block_scores.values())
 
-        # Находим новые красные флаги.
-        current_red_flags = {
-            code
-            for code, answer in answers.items()
-            if code in self.red_flag_question_codes
-            and answer == "yes"
-        }
-
-        # Учитываем ранее зафиксированные флаги.
-        previous = previous_red_flag_codes or set()
-
-        if not previous.issubset(self.red_flag_question_codes):
-            raise ScoringError(
-                "Unknown previously recorded red flag"
-            )
-
-        red_flag_codes = sorted(
-            current_red_flags | previous
-        )
-
+        red_flag_codes = self.get_red_flag_codes(answers)
         is_complete = not missing_required
 
         if red_flag_codes:

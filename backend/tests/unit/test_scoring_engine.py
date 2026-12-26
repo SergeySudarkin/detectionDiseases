@@ -113,22 +113,34 @@ def test_red_flag_priority(engine):
     # Неполная анкета, но есть красный флаг.
     result = engine.calculate({
         "A1": "no",
-        "В1": "yes",
+        "V1": "yes",
     })
 
     assert result.is_complete is False
     assert result.level == "red_flag"
-    assert result.red_flag_codes == ["В1"]
+    assert result.red_flag_codes == ["V1"]
 
 
-def test_red_flag_remains_after_continuation(engine):
-    result = engine.calculate(
-        {"A1": "yes", "В1": "no"},
-        previous_red_flag_codes={"В1"},
-    )
+def test_only_current_positive_answers_are_red_flags(engine):
+    result = engine.calculate({"V1": "no", "V2": "yes"})
 
     assert result.level == "red_flag"
-    assert "В1" in result.red_flag_codes
+    assert result.red_flag_codes == ["V2"]
+
+
+@pytest.mark.parametrize("code", ["V1", "V2", "V3", "V4"])
+def test_each_flag_stops_overriding_score_when_cleared(engine, code):
+    answers = make_complete_answers(engine, choose_max=True)
+    answers[code] = "yes"
+    first = engine.calculate(answers, require_complete=True)
+    assert first.level == "red_flag"
+    assert first.red_flag_codes == [code]
+
+    answers[code] = "no"
+    result = engine.calculate(answers, require_complete=True)
+    assert result.total_score == first.total_score
+    assert result.level == "high"
+    assert result.red_flag_codes == []
 
 
 def test_incomplete_questionnaire(engine):
