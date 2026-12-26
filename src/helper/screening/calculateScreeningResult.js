@@ -1,6 +1,6 @@
 
 export const calculateScreeningResult = (quest, answers) => {
-    let totalScore = 0;
+    const blockScores = {};
     const redFlags = [];
 
     // Рассчитываем баллы по блокам, указанным в scoring.sum_blocks
@@ -11,6 +11,7 @@ export const calculateScreeningResult = (quest, answers) => {
 
         if (!block) return;
 
+        let blockScore = 0;
         block.questions.forEach((question) => {
             const answer = answers[question.code];
 
@@ -21,10 +22,13 @@ export const calculateScreeningResult = (quest, answers) => {
             );
 
             if (option && typeof option.weight === "number") {
-                totalScore += option.weight;
+                blockScore += option.weight;
             }
         });
+        blockScores[blockCode] = blockScore;
     });
+
+    const totalScore = Object.values(blockScores).reduce((sum, score) => sum + score, 0);
 
     // Проверяем красные флаги
     quest.blocks.forEach((block) => {
@@ -68,6 +72,7 @@ export const calculateScreeningResult = (quest, answers) => {
     }
 
     return {
+        blockScores,
         totalScore,
         riskLevel,
         redFlags,

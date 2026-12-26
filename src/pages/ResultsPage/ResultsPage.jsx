@@ -14,6 +14,9 @@ export const ResultsPage = () => {
     const isMainForm = quest.id === mainQuestionnaire.id;
     const questions = (isMainForm ? mainQuestionnaire : quest).blocks.flatMap(block => block.questions);
     const conclusion = isMainForm ? mainQuestionnaire.result_texts[result.level] : result.result_text;
+    const scoredBlocks = isMainForm ? quest.blocks : quest.blocks.filter(
+        ({ code }) => Object.hasOwn(result.block_scores, code)
+    );
 
     const riskLabels = {
         low: "Низкий уровень настороженности",
@@ -54,24 +57,24 @@ export const ResultsPage = () => {
                     <p>{conclusion}</p>
                 </div>
 
-                {search && (
-                    <div className={cls.description}>
-                        <h3 className={cls.sectionTitle}>Что повлияло на результат</h3>
-                        <dl className={cls.breakdown}>
-                            {quest.blocks.filter(block => Object.hasOwn(result.block_scores, block.code)).map(block => {
-                                const score = result.block_scores[block.code];
+                <section className={cls.description}>
+                    <h3 className={cls.sectionTitle}>
+                        {isMainForm ? "Баллы по блокам" : "Что повлияло на результат"}
+                    </h3>
+                    <dl className={cls.breakdown}>
+                        {scoredBlocks.map(({ code, title }) => {
+                            const score = result.block_scores[code];
 
-                                return (
-                                    <div key={block.code}>
-                                        <dt>{block.title || block.code}</dt>
-                                        <dd>{score} {pointLabel(score)}</dd>
-                                    </div>
-                                );
-                            })}
-                        </dl>
-                        <p>Версия шкалы — {result.weights_version}</p>
-                    </div>
-                )}
+                            return (
+                                <div key={code}>
+                                    <dt>{title || code}</dt>
+                                    <dd>{score === undefined ? "Не входит в сумму" : `${score} ${pointLabel(score)}`}</dd>
+                                </div>
+                            );
+                        })}
+                    </dl>
+                    {!isMainForm && <p>Версия шкалы — {result.weights_version}</p>}
+                </section>
 
                 {result.red_flag_codes.length > 0 && (
                     <div className={cls.redFlags}>
@@ -102,24 +105,23 @@ export const ResultsPage = () => {
                 </div>
 
                 <div className={cls.actions}>
-                    <Link
-                        to="/"
-                        className={cls.button}
-                    >
-                        На главную
-                    </Link>
+                    <div className={cls.navigationActions}>
+                        <Link to="/" className={cls.button}>
+                            На главную
+                        </Link>
+
+                        <Link
+                            to={"/screening" + search}
+                            state={{ restartSessionId: session.id }}
+                            className={cls.button}
+                        >
+                            Пройти анкетирование заново
+                        </Link>
+                    </div>
 
                     <button className={cls.button} type="button" disabled={busy} onClick={download}>
                         Скачать PDF
                     </button>
-
-                    <Link
-                        to={"/screening" + search}
-                        state={{ restartSessionId: session.id }}
-                        className={cls.button}
-                    >
-                        Пройти анкетирование заново
-                    </Link>
                 </div>
             </div>
         </section>

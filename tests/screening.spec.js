@@ -73,6 +73,17 @@ test("22 ответа, восстановление, потеря ответа �
     expect(result.total_score).toBe(1);
     await expect(page.getByText(mainQuestionnaire.result_texts.low, {exact:true})).toBeVisible();
     await expect(page.getByText("1 баллов", {exact:true})).toBeVisible();
+    const breakdown = page.getByRole("heading", { name: "Баллы по блокам" }).locator("..");
+    const points = new Intl.PluralRules("ru");
+    const labels = { one: "балл", few: "балла", many: "баллов" };
+    const expectedScores = form.blocks.map(({ code }) => {
+        const score = result.block_scores[code];
+        return score === undefined
+            ? "Не входит в сумму"
+            : `${score} ${labels[points.select(score)]}`;
+    });
+    await expect(breakdown.locator("dt")).toHaveText(form.blocks.map(({ title, code }) => title || code));
+    await expect(breakdown.locator("dd")).toHaveText(expectedScores);
     await expect(page.getByRole("heading", { name: "Что повлияло на результат" })).toHaveCount(0);
     expect((await request.post(path + "/complete", {headers})).status()).toBe(409);
     expect((await request.put(path + "/answers/A1", {headers, data:{answer:"yes"}})).status()).toBe(409);
@@ -226,7 +237,7 @@ test("Мобильная анкета, клавиатура и нулевой р
         }
         await button(page, prefix === "G" ? "Завершить" : "Далее").click();
     }
-    await expect(page.getByText("0 баллов", {exact:true})).toBeVisible();
+    await expect(page.getByText("0 баллов", {exact:true})).toHaveCount(4);
     await expect(page.getByText(/draft-v2/)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
