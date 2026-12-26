@@ -3,6 +3,11 @@ from typing import Literal
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
+RESULT_NOTICE = (
+    "Результаты анкетирования носят информационный характер, "
+    "не являются медицинским диагнозом и не заменяют консультацию врача."
+)
+
 
 class ScreeningAnswerInput(BaseModel):
     model_config = ConfigDict(extra="forbid")

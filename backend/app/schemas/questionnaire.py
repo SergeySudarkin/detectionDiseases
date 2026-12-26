@@ -181,8 +181,20 @@ class Questionnaire(ContractModel):
     scoring: ScoringConfig | None = None
 
     result_texts: dict[str, str] | None = None
+    red_flag_label: str = "Требуется срочная медицинская оценка"
     review: ReviewConfig | None = None
 
+
+    def get_result_text(self, level: str) -> str:
+        return (self.result_texts or {}).get(level, "Результат учебной шкалы.")
+
+    def get_result_level_label(self, level: str) -> str:
+        return {
+            "low": "Низкий уровень настороженности",
+            "medium": "Средний уровень настороженности",
+            "high": "Высокий уровень настороженности",
+            "red_flag": self.red_flag_label,
+        }.get(level, level)
 
     @model_validator(mode="after")
     def validate_contract(self):
