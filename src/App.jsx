@@ -8,7 +8,6 @@ import { HomePage } from "./pages/HomePage/HomePage";
 import { ScreeningPage } from "./pages/ScreeningPage/ScreeningPage";
 import { ResultsPage } from "./pages/ResultsPage/ResultsPage";
 import { NotFoundPage } from "./pages/NotFoundPage/NotFoundPage";
-import { ScrollToAnchor } from "./helper/ScrollToAnchor/ScrollToAnchor";
 import { AuthPage } from './pages/AuthPage/AuthPage';
 import { AccountPage } from './pages/AccountPage/AccountPage';
 
@@ -18,8 +17,6 @@ function App() {
     return (
         <BrowserRouter>
             <ScreeningProvider>
-                <ScrollToAnchor />
-
                 <Routes>
                     <Route element={<MainLayout />}>
                         <Route path="/" element={<HomePage />} />

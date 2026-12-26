@@ -1,22 +1,21 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-export const ScrollToAnchor = () => {
+export const ScrollToAnchor = ({ scrollContainer }) => {
     const location = useLocation();
 
-    useEffect(() => {
-        if (location.hash) {
-            const element = document.getElementById(
-                location.hash.slice(1)
-            );
+    useLayoutEffect(() => {
+        const container = scrollContainer.current;
+        const target = location.hash
+            ? document.getElementById(location.hash.slice(1))
+            : null;
 
-            element?.scrollIntoView({
-                behavior: "smooth",
-            });
+        if (target && container?.contains(target)) {
+            target.scrollIntoView({ behavior: "smooth" });
         } else {
-            window.scrollTo(0, 0);
+            container?.scrollTo({ top: 0, behavior: "instant" });
         }
-    }, [location]);
+    }, [location, scrollContainer]);
 
     return null;
 };

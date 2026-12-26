@@ -2,7 +2,6 @@
 
 :root {
 	--main-bg-color: #678ff2;
-	/* --main-bg-color: #23272f; */
 	--text-color: #fff;
 	--color-black: #000;
 
@@ -12,7 +11,7 @@
 	--progressbar-bg-color: #383b3f;
 	--progress-block-bg-color: rgb(255, 239, 223);
 
-	--card-bg-color: #343a46;
+	--card-bg-color: #ebedf0;
 	--green-color: #219679;
 
 	--accordion-text-color: #ffc078;
@@ -26,7 +25,7 @@
 	/* line-height: 1.5; */
 	font-weight: 400;
 
-	color-scheme: light dark;
+	color-scheme: only light;
 
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
@@ -60,39 +59,13 @@ main {
 	margin: 0 auto;
 }
 
-.darkLayout {
-	--main-bg-color: #23272f;
-	--text-color: #fff;
-
-	--btn-bg-color: #16444f;
-	--btn-text-color: #57c4dc;
-
-	--card-bg-color: #343a46;
-	--green-color: #219679;
-}
-
-@media (prefers-color-scheme: light) {
-	:root {
-		--main-bg-color: #678ff2;
-		--text-color: #fff;
-
-		--btn-bg-color: #383b3f;
-		--btn-text-color: #fff;
-
-		--card-bg-color: #ebedf0;
-		--green-color: #219679;
-	}
-}
-
+/* Чтобы вернуть системную тему, включите этот блок и задайте light dark в :root и index.html. */
 /* @media (prefers-color-scheme: dark) {
 	:root {
 		--main-bg-color: #23272f;
-		--text-color: #fff;
-
+		--screening-text-color: #fff;
 		--btn-bg-color: #16444f;
 		--btn-text-color: #57c4dc;
-
 		--card-bg-color: #343a46;
-		--green-color: #219679;
 	}
 } */
