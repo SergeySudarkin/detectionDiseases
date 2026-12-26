@@ -94,9 +94,16 @@ test("22 ответа, восстановление, потеря ответа �
     expect(pdf.length).toBeGreaterThan(10000);
     if (env.PDF_TO_TEXT) {
         const text = execFileSync(env.PDF_TO_TEXT, ["-", "-"], { input: pdf, encoding: "utf8" });
-        expect(text).toContain("Учебный режим");
+        expect(text).toContain("Выявление ревматологических заболеваний");
+        expect(text).not.toContain("Учебный режим");
+        expect(text).toContain("Анкета: rheuma_screening_v1");
+        expect(text).toContain("Пациент: Гость");
+        expect(text).toMatch(/Дата выгрузки: \d{2}\.\d{2}\.\d{4} \d{2}:\d{2} МСК/);
         expect(text).toContain("Сумма баллов: " + result.total_score);
         expect(text).toContain(result.weights_version);
+        expect(text.replace(/\s+/g, " ")).toContain(result.result_text);
+        expect(text.replace(/\s+/g, " ")).toContain(result.result_notice);
+        expect(text.replace(/\s+/g, " ")).toContain("Уровень: " + result.level_label);
         expect(text.match(/Ответ:/g)).toHaveLength(22);
         const compact = text.replace(/\s+/g, " ");
         for (const item of saved.answers) {
@@ -106,7 +113,7 @@ test("22 ответа, восстановление, потеря ответа �
         }
         expect(compact).not.toMatch(/диагноз/i);
         for (const block of form.blocks.filter(b => b.code in result.block_scores)) {
-            expect(compact).toContain(block.title + " " + result.block_scores[block.code]);
+            expect(compact).toContain(block.code + " " + block.title + " " + result.block_scores[block.code]);
         }
     }
     await page.getByText("Пройти анкетирование заново").click();

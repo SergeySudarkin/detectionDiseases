@@ -1,9 +1,11 @@
+from datetime import datetime
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from reportlab.lib.styles import (
     ParagraphStyle,
     getSampleStyleSheet,
@@ -22,7 +24,7 @@ from reportlab.platypus import (
 )
 
 from app.schemas.questionnaire import Questionnaire
-from app.schemas.screening import ScreeningAnswerItem
+from app.schemas.screening import RESULT_NOTICE, ScreeningAnswerItem
 
 
 FONT_PATH = (
@@ -33,6 +35,8 @@ FONT_PATH = (
 )
 
 FONT_NAME = "ScreeningDejaVu"
+REPORT_TITLE = "Выявление ревматологических заболеваний"
+MOSCOW_TIME = ZoneInfo("Europe/Moscow")
 
 
 def register_pdf_font() -> None:
@@ -91,7 +95,7 @@ def generate_screening_pdf(
         leftMargin=20 * mm,
         topMargin=20 * mm,
         bottomMargin=20 * mm,
-        title="Результат скринингового анкетирования",
+        title=REPORT_TITLE,
         author="detectionDiseases",
     )
 
@@ -104,6 +108,7 @@ def generate_screening_pdf(
             fontSize=17,
             leading=23,
             spaceAfter=12,
+            textColor=colors.HexColor("#315DB5"),
         )
     )
 
@@ -115,6 +120,7 @@ def generate_screening_pdf(
             leading=17,
             spaceBefore=12,
             spaceAfter=7,
+            textColor=colors.HexColor("#243E70"),
         )
     )
 
@@ -125,7 +131,6 @@ def generate_screening_pdf(
             fontSize=9,
             leading=14,
             spaceAfter=5,
-            wordWrap="CJK",
         )
     )
 
@@ -144,27 +149,65 @@ def generate_screening_pdf(
     heading = styles["ReportHeading"]
     body = styles["ReportText"]
     disclaimer = styles["ReportDisclaimer"]
-
-    story = []
-
-    story.append(
-        Paragraph("detectionDiseases", title)
+    metadata = ParagraphStyle(
+        name="ReportMetadata",
+        parent=body,
+        fontSize=8,
+        leading=12,
+        spaceAfter=2,
+        textColor=colors.HexColor("#596579"),
     )
-    story.append(
-        Paragraph(
-            "Учебный режим. Результат скринингового анкетирования",
-            body,
-        )
+    metadata_right = ParagraphStyle(
+        name="ReportMetadataRight",
+        parent=metadata,
+        alignment=TA_RIGHT,
     )
-    story.append(Spacer(1, 8 * mm))
+    table_value = ParagraphStyle(
+        name="ReportTableValue",
+        parent=body,
+        alignment=TA_RIGHT,
+    )
+    score_style = ParagraphStyle(
+        name="ReportScore",
+        parent=body,
+        fontSize=11,
+        leading=15,
+        textColor=colors.HexColor("#17684F"),
+    )
+    question_style = ParagraphStyle(
+        name="ReportQuestion",
+        parent=body,
+        spaceAfter=2,
+    )
+    answer_style = ParagraphStyle(
+        name="ReportAnswer",
+        parent=body,
+        spaceAfter=0,
+        textColor=colors.HexColor("#475569"),
+    )
 
-    story.append(Paragraph("Анкета: " + plain(questionnaire.id), body))
-    level_labels = {
-        "low": "Низкий",
-        "medium": "Средний",
-        "high": "Высокий",
-        "red_flag": "Обнаружен тревожный признак" if questionnaire.result_texts else "Тестовый флаг",
-    }
+    exported_at = datetime.now(MOSCOW_TIME).strftime("%d.%m.%Y %H:%M")
+    header = Table(
+        [
+            [
+                Paragraph("Анкета: " + plain(questionnaire.id), metadata),
+                Paragraph("Пациент: Гость", metadata_right),
+            ],
+            [
+                Paragraph("Версия правил расчёта: " + plain(weights_version), metadata),
+                Paragraph(f"Дата выгрузки: {exported_at} МСК", metadata_right),
+            ],
+        ],
+        colWidths=[document.width / 2] * 2,
+        style=TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ]),
+    )
+    story = [header, Spacer(1, 5 * mm), Paragraph(REPORT_TITLE, title)]
 
     story.append(
         Paragraph("Общий результат", heading)
@@ -172,13 +215,13 @@ def generate_screening_pdf(
     story.append(
         Paragraph(
             f"Сумма баллов: {total_score}",
-            body,
+            score_style,
         )
     )
     story.append(
         Paragraph(
             "Уровень: "
-            + plain(level_labels.get(level, level)),
+            + plain(questionnaire.get_result_level_label(level)),
             body,
         )
     )
@@ -192,10 +235,10 @@ def generate_screening_pdf(
             )
         )
 
-    result_texts = questionnaire.result_texts or {}
-    explanation = result_texts.get(level, "Результат учебной шкалы.")
+    explanation = questionnaire.get_result_text(level)
 
     if explanation:
+        story.append(Paragraph("Заключение", heading))
         story.append(
             Paragraph(plain(explanation), body)
         )
@@ -206,42 +249,39 @@ def generate_screening_pdf(
 
     score_rows = [
         [
+            Paragraph("Код", body),
             Paragraph("Блок", body),
-            Paragraph("Баллы", body),
+            Paragraph("Баллы", table_value),
         ]
     ]
 
-    block_titles = {
-        block.code: block.title or block.code
-        for block in questionnaire.blocks
-    }
-
-    for block_code, score in block_scores.items():
+    for block in questionnaire.blocks:
+        score = block_scores.get(block.code)
+        score_label = "Не входит в сумму" if score is None else str(score)
         score_rows.append([
-            Paragraph(
-                plain(block_titles.get(
-                    block_code, block_code
-                )),
-                body,
-            ),
-            Paragraph(str(score), body),
+            Paragraph(plain(block.code), body),
+            Paragraph(plain(block.title or block.code), body),
+            Paragraph(plain(score_label), table_value),
         ])
 
     score_table = Table(
         score_rows,
-        colWidths=[125 * mm, 35 * mm],
+        colWidths=[16 * mm, document.width - 60 * mm, 44 * mm],
         repeatRows=1,
         hAlign="LEFT",
     )
 
     score_table.setStyle(
         TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0),
-             colors.HexColor("#E2E8F0")),
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ("LINEBELOW", (0, 0), (-1, -1),
-             0.3, colors.HexColor("#CBD5E1")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1),
+             [colors.white, colors.HexColor("#F3F6FB")]),
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#E2EBFA")),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 10),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LINEBELOW", (0, 0), (-1, 0), 0.6, colors.HexColor("#A9BEDF")),
         ])
     )
 
@@ -280,13 +320,13 @@ def generate_screening_pdf(
                     plain(item.question_code)
                     + ". "
                     + plain(question.text),
-                    body,
+                    question_style,
                 ),
                 Paragraph(
                     "Ответ: " + plain(answer_label),
-                    body,
+                    answer_style,
                 ),
-                Spacer(1, 3 * mm),
+                Spacer(1, 2 * mm),
             ])
         )
 
@@ -294,20 +334,8 @@ def generate_screening_pdf(
 
     story.append(
         Paragraph(
-            "Результат носит информационный характер "
-            "и не заменяет консультацию врача. "
-            "При острых или угрожающих симптомах "
-            "не откладывайте обращение за медицинской помощью.",
+            RESULT_NOTICE,
             disclaimer,
-        )
-    )
-
-    story.append(Spacer(1, 4 * mm))
-    story.append(
-        Paragraph(
-            "Версия правил расчёта: "
-            + plain(weights_version),
-            body,
         )
     )
 

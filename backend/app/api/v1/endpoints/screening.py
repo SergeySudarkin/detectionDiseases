@@ -270,7 +270,8 @@ async def complete_screening_session(
     )
 
     return ScreeningResultResponse(
-        result_text=(questionnaire.result_texts or {}).get(level, "Результат учебной шкалы."),
+        result_text=questionnaire.get_result_text(level),
+        level_label=questionnaire.get_result_level_label(level),
         session_id=session_id,
         status="completed",
         total_score=result.total_score,
@@ -326,7 +327,8 @@ async def get_screening_result(
     )
 
     return ScreeningResultResponse(
-        result_text=(questionnaire.result_texts or {}).get(level, "Результат учебной шкалы."),
+        result_text=questionnaire.get_result_text(level),
+        level_label=questionnaire.get_result_level_label(level),
         session_id=session_id,
         status="completed",
         total_score=result.total_score,

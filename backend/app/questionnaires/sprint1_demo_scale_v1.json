@@ -1,5 +1,6 @@
 {
   "id": "sprint1_demo_scale_v1",
+  "red_flag_label": "Тестовый флаг",
   "weights_version": "demo-v1",
   "blocks": [
     {

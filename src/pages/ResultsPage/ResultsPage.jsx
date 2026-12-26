@@ -13,17 +13,9 @@ export const ResultsPage = () => {
     if (!result) return <Navigate to={"/screening" + search} replace />;
     const isMainForm = quest.id === mainQuestionnaire.id;
     const questions = (isMainForm ? mainQuestionnaire : quest).blocks.flatMap(block => block.questions);
-    const conclusion = isMainForm ? mainQuestionnaire.result_texts[result.level] : result.result_text;
     const scoredBlocks = isMainForm ? quest.blocks : quest.blocks.filter(
         ({ code }) => Object.hasOwn(result.block_scores, code)
     );
-
-    const riskLabels = {
-        low: "Низкий уровень настороженности",
-        medium: "Средний уровень настороженности",
-        high: "Высокий уровень настороженности",
-        red_flag: search ? "Тестовый флаг" : "Требуется срочная медицинская оценка"
-    };
 
     const riskClasses = {
         low: cls.low,
@@ -41,7 +33,7 @@ export const ResultsPage = () => {
 
                 <div className={`${cls.riskCard} ${riskClasses[result.level]}`}>
                     <p className={cls.riskLabel}>
-                        {riskLabels[result.level]}
+                        {result.level_label}
                     </p>
 
                     <p className={cls.score}>
@@ -54,7 +46,7 @@ export const ResultsPage = () => {
                         Заключение
                     </h3>
 
-                    <p>{conclusion}</p>
+                    <p>{result.result_text}</p>
                 </div>
 
                 <section className={cls.description}>
@@ -95,9 +87,7 @@ export const ResultsPage = () => {
                 <div className={cls.notice}>
                     <p>
                         {!isMainForm && "Учебный режим. "}
-                        Результаты анкетирования носят информационный характер,
-                        не являются медицинским диагнозом и не заменяют
-                        консультацию врача.
+                        {result.result_notice}
                     </p>
                 </div>
 

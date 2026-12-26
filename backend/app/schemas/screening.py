@@ -3,6 +3,11 @@ from typing import Literal
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 
+RESULT_NOTICE = (
+    "Результаты анкетирования носят информационный характер, "
+    "не являются медицинским диагнозом и не заменяют консультацию врача."
+)
+
 
 class ScreeningAnswerInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -40,6 +45,8 @@ class ScreeningResultResponse(BaseModel):
     session_id: UUID
     status: Literal["completed"]
     result_text: str
+    level_label: str
+    result_notice: str = RESULT_NOTICE
     total_score: int
     block_scores: dict[str, int]
     level: Literal[
