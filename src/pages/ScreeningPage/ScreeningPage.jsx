@@ -2,19 +2,22 @@
 import cls from "./ScreeningPage.module.css";
 import { useState, useEffect } from "react";
 import { Question } from "../../components/Question/Question";
-import { Navigate, useNavigate, useOutletContext } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 
 export const ScreeningPage = () => {
     const navigate = useNavigate();
+    const { state: navigationState } = useLocation();
     const [isAgreed, setIsAgreed] = useState(false);
     const [validationMessage, setValidationMessage] = useState("");
     const {
-        quest, search, session, result, answers = {}, busy, finishing, start, finish, handleAnswer,
+        quest, search, session, result, answers = {}, busy, finishing, start, finish, handleAnswer, resetScreening,
         currentBlockIndex, setCurrentBlockIndex, pendingRedFlag, dismiss
     } = useOutletContext();
     const blocks = quest.blocks;
     const currentBlock = blocks[currentBlockIndex];
     const progress = ((currentBlockIndex + 1) / blocks.length) * 100;
+    const restartSessionId = navigationState?.restartSessionId;
+    const shouldRestart = Boolean(result && session && session.id === restartSessionId);
 
     // Плавная прокрутка к началу анкеты
     const scrollToTop = () => {
@@ -34,7 +37,20 @@ export const ScreeningPage = () => {
         if (pendingRedFlag) document.getElementById("urgent-warning")?.focus();
     }, [pendingRedFlag]);
 
+    useEffect(() => {
+        if (shouldRestart) resetScreening();
+    }, [shouldRestart, resetScreening]);
+
+    if (shouldRestart) return null;
     if (result) return <Navigate to={"/results" + search} replace />;
+
+    const handleIntroBack = () => {
+        if (restartSessionId) {
+            navigate("/");
+        } else {
+            navigate(-1);
+        }
+    };
 
     const handleContinue = () => {
         dismiss(pendingRedFlag);
@@ -168,7 +184,8 @@ export const ScreeningPage = () => {
                         <div className={cls.boxButtons}>
                             <button
                                 className={cls.prevButton}
-                                onClick={() => navigate(-1)}
+                                type="button"
+                                onClick={handleIntroBack}
                             >
                                 Вернуться назад
                             </button>

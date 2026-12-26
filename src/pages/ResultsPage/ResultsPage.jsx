@@ -9,7 +9,7 @@ function pointLabel(value) {
 }
 
 export const ResultsPage = () => {
-    const { quest, search, result, resetScreening, download, busy } = useOutletContext();
+    const { quest, search, session, result, download, busy } = useOutletContext();
     if (!result) return <Navigate to={"/screening" + search} replace />;
     const isMainForm = quest.id === mainQuestionnaire.id;
     const questions = (isMainForm ? mainQuestionnaire : quest).blocks.flatMap(block => block.questions);
@@ -115,8 +115,8 @@ export const ResultsPage = () => {
 
                     <Link
                         to={"/screening" + search}
+                        state={{ restartSessionId: session.id }}
                         className={cls.button}
-                        onClick={resetScreening}
                     >
                         Пройти анкетирование заново
                     </Link>

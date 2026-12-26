@@ -100,6 +100,8 @@ test("22 ответа, восстановление, потеря ответа �
     }
     await page.getByText("Пройти анкетирование заново").click();
     await expect(button(page, "Начать анкетирование")).toBeDisabled();
+    await button(page, "Вернуться назад").click();
+    await expect(page).toHaveURL("/");
     const other = await start(page);
     expect(other.id).not.toBe(session.id);
     const foreign = {Authorization: "Bearer " + other.session_token};
@@ -111,6 +113,13 @@ test("22 ответа, восстановление, потеря ответа �
         });
         expect(denied.status()).toBe(404);
     }
+});
+
+test("Возврат с дисклеймера открывает предыдущую страницу", async ({ page }) => {
+    await page.goto("/library");
+    await page.goto("/screening");
+    await button(page, "Вернуться назад").click();
+    await expect(page).toHaveURL("/library");
 });
 
 test("Сбой PUT, сохранение флагов и предупреждения после перезагрузки", async ({ page, request }) => {
