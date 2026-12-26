@@ -6,10 +6,13 @@ import { calculateScreeningResult } from "../../helper/screening/calculateScreen
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 
+const plural = new Intl.PluralRules("ru");
+const pointLabels = { one: "балл", few: "балла", many: "баллов" };
+
 export const ResultsPage = () => {
     const navigate = useNavigate();
 
-    const { answers, resetScreening } = useScreening();
+    const { answers } = useScreening();
 
     // Проверка заполнения обязательных вопросов
     const hasIncompleteQuestions = quest.blocks.some((block) =>
@@ -39,10 +42,6 @@ export const ResultsPage = () => {
         medium: cls.medium,
         high: cls.high,
         red_flag: cls.redFlag
-    };
-
-    const handleNewScreening = () => {
-        resetScreening();
     };
 
     // Не показываем результаты, если анкета заполнена не полностью
@@ -76,6 +75,25 @@ export const ResultsPage = () => {
                     <p>{result.resultText}</p>
                 </div>
 
+                <section className={cls.description}>
+                    <h3 className={cls.sectionTitle}>Баллы по блокам</h3>
+                    <dl className={cls.breakdown}>
+                        {quest.blocks.map(({ code, title }) => {
+                            const score = result.blockScores[code];
+
+                            return (
+                                <div key={code}>
+                                    <dt>{title || code}</dt>
+                                    <dd>{score === undefined
+                                        ? "Не входит в сумму"
+                                        : `${score} ${pointLabels[plural.select(score)]}`}
+                                    </dd>
+                                </div>
+                            );
+                        })}
+                    </dl>
+                </section>
+
                 {result.redFlags.length > 0 && (
                     <div className={cls.redFlags}>
                         <h3 className={cls.sectionTitle}>
@@ -101,20 +119,23 @@ export const ResultsPage = () => {
                 </div>
 
                 <div className={cls.actions}>
-                    <Link
-                        to="/"
-                        className={cls.button}
-                    >
-                        На главную
-                    </Link>
+                    <div className={cls.navigationActions}>
+                        <Link to="/" className={cls.button}>
+                            На главную
+                        </Link>
 
-                    <Link
-                        to="/screening"
-                        className={cls.button}
-                        onClick={handleNewScreening}
-                    >
-                        Пройти анкетирование заново
-                    </Link>
+                        <Link
+                            to="/screening"
+                            state={{ restartedFromResults: true }}
+                            className={cls.button}
+                        >
+                            Пройти анкетирование заново
+                        </Link>
+                    </div>
+
+                    <button className={cls.button} type="button">
+                        Скачать PDF
+                    </button>
                 </div>
             </div>
         </section>

@@ -3,11 +3,12 @@ import cls from "./ScreeningPage.module.css";
 import quest from "../../json/rheuma_screening_v1.json";
 import { useState, useEffect, useRef } from "react";
 import { Question } from "../../components/Question/Question";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useScreening } from "../../context/ScreeningContext";
 
 export const ScreeningPage = () => {
     const navigate = useNavigate();
+    const { state: navigationState } = useLocation();
 
     const [isStarted, setIsStarted] = useState(false);
     const [isAgreed, setIsAgreed] = useState(false);
@@ -46,6 +47,14 @@ export const ScreeningPage = () => {
     // Плавная прокрутка к началу анкеты
     const scrollToTop = () => {
         navigate("#screening-top");
+    };
+
+    const handleIntroBack = () => {
+        if (navigationState?.restartedFromResults) {
+            navigate("/");
+        } else {
+            navigate(-1);
+        }
     };
 
     // Поиск обязательных вопросов без ответов
@@ -218,7 +227,8 @@ export const ScreeningPage = () => {
                         <div className={cls.boxButtons}>
                             <button
                                 className={cls.prevButton}
-                                onClick={() => navigate(-1)}
+                                type="button"
+                                onClick={handleIntroBack}
                             >
                                 Вернуться назад
                             </button>

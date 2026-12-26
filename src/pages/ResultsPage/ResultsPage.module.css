@@ -81,6 +81,23 @@
 	line-height: 1.6;
 }
 
+.breakdown > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+	align-items: baseline;
+	gap: 6px 16px;
+	padding: 10px 0;
+	border-bottom: 1px solid #d5deef;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.breakdown dd {
+	margin: 0;
+	font-weight: 600;
+	text-align: right;
+}
+
 .redFlags ul {
 	padding-left: 22px;
 }
@@ -105,6 +122,11 @@
 	gap: 20px;
 }
 
+.navigationActions {
+	display: flex;
+	gap: 12px;
+}
+
 .button {
 	display: inline-block;
 	padding: 14px 24px;
@@ -114,11 +136,26 @@
 	font-weight: 600;
 	text-decoration: none;
 	text-align: center;
+	white-space: nowrap;
 	transition: background-color 0.2s ease;
 }
 
 .button:hover {
 	background-color: #17785f;
+}
+
+@media (max-width: 760px) {
+	.actions,
+	.navigationActions {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 12px;
+	}
+
+	.button {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
 }
 
 @media (max-width: 568px) {
@@ -137,9 +174,14 @@
 	.score {
 		font-size: 32px;
 	}
+}
 
-	.actions {
-		flex-direction: column;
-		align-items: stretch;
+@media (max-width: 480px) {
+	.breakdown > div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.breakdown dd {
+		text-align: left;
 	}
 }
