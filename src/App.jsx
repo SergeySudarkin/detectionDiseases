@@ -10,6 +10,7 @@ import { ResultsPage } from "./pages/ResultsPage/ResultsPage";
 import { NotFoundPage } from "./pages/NotFoundPage/NotFoundPage";
 import { AuthPage } from './pages/AuthPage/AuthPage';
 import { AccountPage } from './pages/AccountPage/AccountPage';
+import { LibraryPage } from "./pages/LibraryPage/LibraryPage";
 
 import { ScreeningProvider } from "./context/ScreeningContext";
 
@@ -23,6 +24,7 @@ function App() {
                         <Route path="/login" element={<AuthPage />} />
                         <Route path="/register" element={<AuthPage />} />
                         <Route path="/account" element={<AccountPage />} />
+                        <Route path="/library" element={<LibraryPage />} />
                         <Route path="/screening" element={<ScreeningPage />} />
                         <Route path="/results" element={<ResultsPage />} />
                         <Route path="*" element={<NotFoundPage />} />
