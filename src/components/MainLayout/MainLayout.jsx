@@ -9,7 +9,7 @@ export const MainLayout = () => {
             <div className={cls.mainLayout}>
                 <Header />
                 <div className={cls.mainWrapper}>
-                    <main className={cls.main}>
+                    <main className={cls.main} id="screening-top">
                         <div className="container">
                             <Outlet />
                         </div>

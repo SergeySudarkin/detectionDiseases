@@ -19,26 +19,8 @@ export const ScreeningPage = () => {
 
     // Плавная прокрутка к началу анкеты
     const scrollToTop = () => {
-        if (scrollTimer.current) {
-            clearTimeout(scrollTimer.current);
-        }
-
-        scrollTimer.current = setTimeout(() => {
-            document.getElementById("screening-top")?.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }, 100);
+        navigate("#screening-top");
     };
-
-    // Очистка таймера при размонтировании компонента
-    useEffect(() => {
-        return () => {
-            if (scrollTimer.current) {
-                clearTimeout(scrollTimer.current);
-            }
-        };
-    }, []);
 
     // Поиск обязательных вопросов без ответов
     const getUnansweredQuestions = (block) => {
@@ -208,10 +190,7 @@ export const ScreeningPage = () => {
     // Основной экран анкетирования
     return (
         <section className={cls.quest}>
-            <div
-                className={cls.wrapperScreening}
-                id="screening-top"
-            >
+            <div className={cls.wrapperScreening}>
                 <div className={cls.progressInfo}>
                     <p className={cls.blocks}>
                         {blocks.map((block, index) => (
