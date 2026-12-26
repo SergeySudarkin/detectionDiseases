@@ -1,5 +1,6 @@
 
 import cls from "./ResultsPage.module.css";
+import mainQuestionnaire from "../../json/rheuma_screening_v1.json";
 import { Link, Navigate, useOutletContext } from "react-router-dom";
 
 const plural = new Intl.PluralRules("ru");
@@ -10,7 +11,9 @@ function pointLabel(value) {
 export const ResultsPage = () => {
     const { quest, search, result, resetScreening, download, busy } = useOutletContext();
     if (!result) return <Navigate to={"/screening" + search} replace />;
-    const questions = quest.blocks.flatMap(block => block.questions);
+    const isMainForm = quest.id === mainQuestionnaire.id;
+    const questions = (isMainForm ? mainQuestionnaire : quest).blocks.flatMap(block => block.questions);
+    const conclusion = isMainForm ? mainQuestionnaire.result_texts[result.level] : result.result_text;
 
     const riskLabels = {
         low: "Низкий уровень настороженности",
@@ -39,7 +42,7 @@ export const ResultsPage = () => {
                     </p>
 
                     <p className={cls.score}>
-                        {result.total_score}<span> {pointLabel(result.total_score)}</span>
+                        {result.total_score}<span> {isMainForm ? "баллов" : pointLabel(result.total_score)}</span>
                     </p>
                 </div>
 
@@ -48,7 +51,7 @@ export const ResultsPage = () => {
                         Заключение
                     </h3>
 
-                    <p>{result.result_text}</p>
+                    <p>{conclusion}</p>
                 </div>
 
                 {search && (
@@ -76,7 +79,9 @@ export const ResultsPage = () => {
                             Обнаруженные красные флаги
                         </h3>
 
-                        <p>Флаги учитывают все ответы «Да» за время прохождения, даже если позже ответ изменён.</p>
+                        {!isMainForm && (
+                            <p>Флаги учитывают все ответы «Да» за время прохождения, даже если позже ответ изменён.</p>
+                        )}
                         <ul>
                             {result.red_flag_codes.map((code) => (
                                 <li key={code}>
@@ -89,8 +94,10 @@ export const ResultsPage = () => {
 
                 <div className={cls.notice}>
                     <p>
-                        Учебный режим. Результаты анкетирования носят информационный характер,
-                        не являются медицинским диагнозом и не заменяют консультацию врача.
+                        {!isMainForm && "Учебный режим. "}
+                        Результаты анкетирования носят информационный характер,
+                        не являются медицинским диагнозом и не заменяют
+                        консультацию врача.
                     </p>
                 </div>
 

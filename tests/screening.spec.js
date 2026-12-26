@@ -3,6 +3,10 @@ import { execFileSync } from "node:child_process";
 import { env } from "node:process";
 import { readFile } from "node:fs/promises";
 
+const mainQuestionnaire = JSON.parse(await readFile(
+    new URL("../src/json/rheuma_screening_v1.json", import.meta.url), "utf8"
+));
+
 test.use({
     baseURL: env.BASE_URL || "http://127.0.0.1:5173",
     launchOptions: { executablePath: env.BROWSER_PATH },
@@ -67,8 +71,8 @@ test("22 ответа, восстановление, потеря ответа �
     const result = await (await request.get(path + "/result", { headers })).json();
     expect(completions).toBe(1);
     expect(result.total_score).toBe(1);
-    await expect(page.getByText(result.result_text)).toBeVisible();
-    await expect(page.getByText("1 балл", {exact:true})).toBeVisible();
+    await expect(page.getByText(mainQuestionnaire.result_texts.low, {exact:true})).toBeVisible();
+    await expect(page.getByText("1 баллов", {exact:true})).toBeVisible();
     await expect(page.getByRole("heading", { name: "Что повлияло на результат" })).toHaveCount(0);
     expect((await request.post(path + "/complete", {headers})).status()).toBe(409);
     expect((await request.put(path + "/answers/A1", {headers, data:{answer:"yes"}})).status()).toBe(409);
@@ -144,6 +148,8 @@ test("Сбой PUT, сохранение флагов и предупрежде�
     expect(result.red_flag_codes).toEqual(["V1", "V2"]);
     await page.reload();
     await expect(page.getByText("Требуется срочная медицинская оценка", {exact: true})).toBeVisible();
+    await expect(page.getByText(mainQuestionnaire.result_texts.red_flag, {exact:true})).toBeVisible();
+    await expect(page.getByText(/Флаги учитывают/)).toHaveCount(0);
 });
 
 test("Перезагрузка после сбоя записи, навигация и недействительный токен", async ({ page }) => {
