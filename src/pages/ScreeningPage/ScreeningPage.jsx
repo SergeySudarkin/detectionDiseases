@@ -1,6 +1,6 @@
 
 import cls from "./ScreeningPage.module.css";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Question } from "../../components/Question/Question";
 import { Navigate, useNavigate, useOutletContext } from "react-router-dom";
 
@@ -8,7 +8,6 @@ export const ScreeningPage = () => {
     const navigate = useNavigate();
     const [isAgreed, setIsAgreed] = useState(false);
     const [validationMessage, setValidationMessage] = useState("");
-    const scrollTimer = useRef(null);
     const {
         quest, search, session, result, answers = {}, busy, finishing, start, finish, handleAnswer,
         currentBlockIndex, setCurrentBlockIndex, pendingRedFlag, dismiss
@@ -131,6 +130,7 @@ export const ScreeningPage = () => {
                         </p>
 
                         <p className={cls.introNote}>
+                            {!search && <>Постарайтесь отвечать внимательно и выбирать наиболее подходящие варианты.{" "}</>}
                             Учебный режим. Используйте только вымышленные ответы.
                         </p>
                     </div>
@@ -237,9 +237,13 @@ export const ScreeningPage = () => {
                     </p>
                 )}
 
-                <p role="status" className={cls.introNote}>
-                    {busy ? "Сохраняем…" : "Учебный режим. Ответы сохраняются автоматически."}
-                </p>
+                {search ? (
+                    <p role="status" className={cls.introNote}>
+                        {busy ? "Сохраняем…" : "Учебный режим. Ответы сохраняются автоматически."}
+                    </p>
+                ) : (
+                    <span role="status" className={cls.saveStatus}>{busy ? "Сохраняем…" : ""}</span>
+                )}
                 <Question
                     disabled={finishing}
                     currentBlock={currentBlock}

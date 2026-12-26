@@ -3,8 +3,8 @@ import cls from "./ResultsPage.module.css";
 import { Link, Navigate, useOutletContext } from "react-router-dom";
 
 const plural = new Intl.PluralRules("ru");
-function points(value) {
-    return value + " " + ({ one: "балл", few: "балла", many: "баллов" })[plural.select(value)];
+function pointLabel(value) {
+    return ({ one: "балл", few: "балла", many: "баллов" })[plural.select(value)];
 }
 
 export const ResultsPage = () => {
@@ -39,7 +39,7 @@ export const ResultsPage = () => {
                     </p>
 
                     <p className={cls.score}>
-                        {points(result.total_score)}
+                        {result.total_score}<span> {pointLabel(result.total_score)}</span>
                     </p>
                 </div>
 
@@ -51,18 +51,24 @@ export const ResultsPage = () => {
                     <p>{result.result_text}</p>
                 </div>
 
-                <div className={cls.description}>
-                    <h3 className={cls.sectionTitle}>Что повлияло на результат</h3>
-                    <dl className={cls.breakdown}>
-                        {quest.blocks.filter(b => Object.hasOwn(result.block_scores, b.code)).map(block =>
-                            <div key={block.code}>
-                                <dt>{block.title || block.code}</dt>
-                                <dd>{points(result.block_scores[block.code])}</dd>
-                            </div>
-                        )}
-                    </dl>
-                    <p>Версия шкалы — {result.weights_version}</p>
-                </div>
+                {search && (
+                    <div className={cls.description}>
+                        <h3 className={cls.sectionTitle}>Что повлияло на результат</h3>
+                        <dl className={cls.breakdown}>
+                            {quest.blocks.filter(block => Object.hasOwn(result.block_scores, block.code)).map(block => {
+                                const score = result.block_scores[block.code];
+
+                                return (
+                                    <div key={block.code}>
+                                        <dt>{block.title || block.code}</dt>
+                                        <dd>{score} {pointLabel(score)}</dd>
+                                    </div>
+                                );
+                            })}
+                        </dl>
+                        <p>Версия шкалы — {result.weights_version}</p>
+                    </div>
+                )}
 
                 {result.red_flag_codes.length > 0 && (
                     <div className={cls.redFlags}>
@@ -83,20 +89,22 @@ export const ResultsPage = () => {
 
                 <div className={cls.notice}>
                     <p>
-                        Учебный режим. Результат не заменяет консультацию врача.
+                        Учебный режим. Результаты анкетирования носят информационный характер,
+                        не являются медицинским диагнозом и не заменяют консультацию врача.
                     </p>
                 </div>
 
                 <div className={cls.actions}>
-                    <button className={cls.button} disabled={busy} onClick={download}>
-                        Скачать PDF
-                    </button>
                     <Link
                         to="/"
                         className={cls.button}
                     >
                         На главную
                     </Link>
+
+                    <button className={cls.button} type="button" disabled={busy} onClick={download}>
+                        Скачать PDF
+                    </button>
 
                     <Link
                         to={"/screening" + search}

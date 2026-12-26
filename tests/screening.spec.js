@@ -68,7 +68,8 @@ test("22 ответа, восстановление, потеря ответа �
     expect(completions).toBe(1);
     expect(result.total_score).toBe(1);
     await expect(page.getByText(result.result_text)).toBeVisible();
-    await expect(page.getByText("1 балл", {exact:true})).toHaveCount(2);
+    await expect(page.getByText("1 балл", {exact:true})).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Что повлияло на результат" })).toHaveCount(0);
     expect((await request.post(path + "/complete", {headers})).status()).toBe(409);
     expect((await request.put(path + "/answers/A1", {headers, data:{answer:"yes"}})).status()).toBe(409);
     const pending = page.waitForEvent("download");
@@ -210,8 +211,8 @@ test("Мобильная анкета, клавиатура и нулевой р
         }
         await button(page, prefix === "G" ? "Завершить" : "Далее").click();
     }
-    await expect(page.getByText("0 баллов", {exact:true})).toHaveCount(4);
-    await expect(page.getByText(/draft-v2/)).toBeVisible();
+    await expect(page.getByText("0 баллов", {exact:true})).toBeVisible();
+    await expect(page.getByText(/draft-v2/)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 

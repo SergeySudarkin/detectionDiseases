@@ -25,12 +25,12 @@
 	flex-direction: column;
 	justify-content: start;
 	align-items: start;
-	gap: 15px;
+	gap: 12px;
 }
 
 .answer {
 	position: relative;
-	min-height: 44px;
+	min-height: 24px;
 	cursor: pointer;
 	display: flex;
 	align-items: center;
