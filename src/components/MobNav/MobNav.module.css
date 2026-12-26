@@ -59,9 +59,15 @@
 	row-gap: 40px;
 	flex-direction: column;
 
-	button {
+	a {
+		color: var(--text-color);
 		font-weight: 500;
 		text-transform: uppercase;
+		transition: color 0.3s;
+	}
+
+	a:hover {
+		color: var(--color-black);
 	}
 }
 

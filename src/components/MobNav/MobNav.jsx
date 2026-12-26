@@ -1,6 +1,5 @@
 import cls from "./MobNav.module.css"
 import { Link } from "react-router-dom";
-import { Button } from "../Button/Button";
 import { Cross } from "../Cross/Cross";
 
 export const MobNav = ({ isMenuOpen, setIsMenuOpen }) => {
@@ -12,7 +11,7 @@ export const MobNav = ({ isMenuOpen, setIsMenuOpen }) => {
                 <nav className={cls.mobNav}>
                     <ul className={cls.mobList}>
                         <li className={cls.mobItem}>
-                            <Link to="/#how-it-works" onClick={closeMenu}>
+                            <Link to="/#work-id" onClick={closeMenu}>
                                 Как это работает
                             </Link>
                         </li>
@@ -22,8 +21,8 @@ export const MobNav = ({ isMenuOpen, setIsMenuOpen }) => {
                     </ul >
                 </nav >
                 <div className={cls.mobButtons}>
-                    <Button>Войти</Button>
-                    <Button>Зарегистрироваться</Button>
+                    <Link to="/login" onClick={closeMenu}>Войти</Link>
+                    <Link to="/register" onClick={closeMenu}>Зарегистрироваться</Link>
                 </div>
                 <Cross isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
             </div>

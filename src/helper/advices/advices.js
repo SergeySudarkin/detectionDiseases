@@ -2,26 +2,26 @@ export const adviceList = [
     {
         id: 1,
         title: "На какие симптомы суставов стоит обратить внимание?",
-        text: "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quam itaque dolores ex incidunt hic repudiandae, voluptatibus rem cum necessitatibus sed doloribus est tempore architecto corrupti, deserunt assumenda quia eius quo natus? Animi deserunt explicabo veritatis impedit maxime ipsa adipisci rerum vel ipsam ratione? Dignissimos a ipsam dicta, facilis eos laudantium!"
+        text: "Обратите внимание на боль, припухлость и скованность, особенно если стало трудно сжать руку в кулак или согнуть колено. Если сустав внезапно сильно заболел или опух и стал горячим на ощупь, срочно обратитесь за медицинской помощью."
     },
     {
         id: 2,
         title: "Почему важно следить за утренней скованностью?",
-        text: "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quam itaque dolores ex incidunt hic repudiandae, voluptatibus rem cum necessitatibus sed doloribus est tempore architecto corrupti, deserunt assumenda quia eius quo natus? Animi deserunt explicabo veritatis impedit maxime ipsa adipisci rerum vel ipsam ratione? Dignissimos a ipsam dicta, facilis eos laudantium!"
+        text: "Длительная скованность по утрам может быть признаком воспаления суставов. Отмечайте, через сколько минут после пробуждения становится легче двигаться. Если скованность длится больше 30 минут, обсудите это с врачом."
     },
     {
         id: 3,
         title: "Когда стоит обратиться к ревматологу?",
-        text: "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quam itaque dolores ex incidunt hic repudiandae, voluptatibus rem cum necessitatibus sed doloribus est tempore architecto corrupti, deserunt assumenda quia eius quo natus? Animi deserunt explicabo veritatis impedit maxime ipsa adipisci rerum vel ipsam ratione? Dignissimos a ipsam dicta, facilis eos laudantium!"
+        text: "Если сустав опух без явной причины и отёк не проходит, как можно скорее обратитесь к ревматологу. Это особенно важно, если отекли мелкие суставы кистей или стоп либо несколько суставов сразу."
     },
     {
         id: 4,
         title: "Что записать перед посещением врача?",
-        text: "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quam itaque dolores ex incidunt hic repudiandae, voluptatibus rem cum necessitatibus sed doloribus est tempore architecto corrupti, deserunt assumenda quia eius quo natus? Animi deserunt explicabo veritatis impedit maxime ipsa adipisci rerum vel ipsam ratione? Dignissimos a ipsam dicta, facilis eos laudantium!"
+        text: "Запишите, когда появились симптомы, какие суставы болят или опухают, что усиливает или облегчает боль. Отметьте, сколько длится утренняя скованность. Перечислите лекарства и добавки, которые вы принимаете, и укажите дозы."
     },
     {
         id: 5,
         title: "Почему не стоит заниматься самолечением?",
-        text: "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Quam itaque dolores ex incidunt hic repudiandae, voluptatibus rem cum necessitatibus sed doloribus est tempore architecto corrupti, deserunt assumenda quia eius quo natus? Animi deserunt explicabo veritatis impedit maxime ipsa adipisci rerum vel ipsam ratione? Dignissimos a ipsam dicta, facilis eos laudantium!"
+        text: "Приступ подагры и инфекция сустава могут проявляться одинаково, но требуют разного лечения. При инфекции помощь нужна срочно. Некоторые обезболивающие опасно сочетать, поэтому уточните у врача или фармацевта, совместимы ли ваши лекарства."
     }
 ];
