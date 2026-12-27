@@ -15,6 +15,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
+    Image,
     SimpleDocTemplate,
     Paragraph,
     Spacer,
@@ -35,6 +36,7 @@ FONT_PATH = (
 )
 
 FONT_NAME = "ScreeningDejaVu"
+REPORT_ICON_PATH = Path(__file__).resolve().parents[1] / "assets" / "report-icon.png"
 REPORT_TITLE = "Выявление ревматологических заболеваний"
 MOSCOW_TIME = ZoneInfo("Europe/Moscow")
 
@@ -55,6 +57,10 @@ def register_pdf_font() -> None:
 
 def plain(value: object) -> str:
     return escape(str(value))
+
+
+def moscow_timestamp(value: datetime) -> str:
+    return value.astimezone(MOSCOW_TIME).strftime("%d.%m.%Y %H:%M МСК")
 
 
 def resolve_answer_label(question, answer: str) -> str:
@@ -82,6 +88,7 @@ def generate_screening_pdf(
     level: str,
     red_flag_codes: list[str],
     weights_version: str,
+    completed_at: datetime | None,
     patient_name: str | None = "Гость",
     birth_year: int | None = None,
 ) -> bytes:
@@ -109,7 +116,6 @@ def generate_screening_pdf(
             fontName=FONT_NAME,
             fontSize=17,
             leading=23,
-            spaceAfter=12,
             textColor=colors.HexColor("#315DB5"),
         )
     )
@@ -188,18 +194,20 @@ def generate_screening_pdf(
         textColor=colors.HexColor("#475569"),
     )
 
-    exported_at = datetime.now(MOSCOW_TIME).strftime("%d.%m.%Y %H:%M")
+    exported_at = moscow_timestamp(datetime.now(MOSCOW_TIME))
+    completed_label = moscow_timestamp(completed_at) if completed_at is not None else "Не указана"
     header = Table(
         [
             [
                 [
                     Paragraph("Анкета: " + plain(questionnaire.id), metadata),
                     Paragraph("Версия правил расчёта: " + plain(weights_version), metadata),
+                    Paragraph(f"Дата выгрузки: {exported_at}", metadata),
                 ],
                 [
                     Paragraph("Пациент: " + plain(patient_name or "Не указано"), metadata_right),
                     Paragraph("Год рождения: " + plain(birth_year or "Не указан"), metadata_right),
-                    Paragraph(f"Дата выгрузки: {exported_at} МСК", metadata_right),
+                    Paragraph(f"Дата завершения анкеты: {completed_label}", metadata_right),
                 ],
             ],
         ],
@@ -212,7 +220,23 @@ def generate_screening_pdf(
             ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
         ]),
     )
-    story = [header, Spacer(1, 5 * mm), Paragraph(REPORT_TITLE, title)]
+    icon_size = 26
+    title_row = Table(
+        [[
+            Image(str(REPORT_ICON_PATH), width=icon_size, height=icon_size, mask="auto"),
+            Paragraph(REPORT_TITLE, title),
+        ]],
+        colWidths=[icon_size + 10, "*"],
+        hAlign="LEFT",
+        style=TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ]),
+    )
+    story = [header, Spacer(1, 5 * mm), title_row, Spacer(1, 12)]
 
     story.append(
         Paragraph("Общий результат", heading)

@@ -293,11 +293,11 @@ class ScreeningService:
         return result
 
     
-    async def get_session_result(
+    async def get_completed_session_with_result(
         self,
         session_id: UUID,
         session_token: UUID,
-    ) -> ScreeningResult:
+    ) -> tuple[ScreeningSession, ScreeningResult]:
 
         screening = await self.get_guest_session(
             session_id=session_id,
@@ -325,7 +325,7 @@ class ScreeningService:
         if result is None:
             raise ScreeningResultNotFound()
 
-        return result
+        return screening, result
 
 
     async def get_session_answers(

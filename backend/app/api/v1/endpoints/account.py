@@ -139,7 +139,7 @@ async def remove_medication(item_id: int, db: SessionDep, session: CurrentSessio
 
 async def owned_result(db, session, loader, session_id):
     row = (await db.execute(
-        select(ScreeningSession.questionnaire_id, ScreeningResult)
+        select(ScreeningSession.questionnaire_id, ScreeningSession.completed_at, ScreeningResult)
         .join(ScreeningSession.result)
         .where(ScreeningSession.id == session_id,
                ScreeningSession.user_id == session.user_id,
@@ -147,16 +147,17 @@ async def owned_result(db, session, loader, session_id):
     )).one_or_none()
     if not row:
         raise HTTPException(404, "Результат не найден")
-    form = loader.get(row.questionnaire_id)
+    questionnaire_id, completed_at, result = row
+    form = loader.get(questionnaire_id)
     if not form:
         raise HTTPException(503, "Анкета недоступна")
-    return form, row[1]
+    return form, result, completed_at
 
 
 @router.get("/screenings/{session_id}")
 async def screening_result(session_id: UUID, db: SessionDep, session: CurrentSession,
                            loader: QuestionnaireLoaderDep) -> ScreeningResultResponse:
-    form, result = await owned_result(db, session, loader, session_id)
+    form, result, _ = await owned_result(db, session, loader, session_id)
     await record_access(db, session, AuditAction.READ, "screening.result", session_id)
     return result_response(session_id, form, result)
 
@@ -164,7 +165,7 @@ async def screening_result(session_id: UUID, db: SessionDep, session: CurrentSes
 @router.get("/screenings/{session_id}/report.pdf", response_class=Response)
 async def screening_report(session_id: UUID, db: SessionDep, session: CurrentSession,
                            loader: QuestionnaireLoaderDep):
-    form, result = await owned_result(db, session, loader, session_id)
+    form, result, completed_at = await owned_result(db, session, loader, session_id)
     rows = await db.scalars(select(ScreeningAnswer).where(
         ScreeningAnswer.session_id == session_id
     ).order_by(ScreeningAnswer.id))
@@ -172,4 +173,6 @@ async def screening_report(session_id: UUID, db: SessionDep, session: CurrentSes
                for row in rows]
     profile = await db.get(PatientProfile, session.user_id)
     await record_access(db, session, AuditAction.EXPORT, "screening.report", session_id)
-    return report_response(form, answers, result, profile=profile, is_guest=False)
+    return report_response(
+        form, answers, result, completed_at=completed_at, profile=profile, is_guest=False,
+    )

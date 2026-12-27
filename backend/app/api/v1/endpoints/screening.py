@@ -1,4 +1,5 @@
 
+from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -303,7 +304,7 @@ async def get_screening_result(
     service = ScreeningService(db)
 
     try:
-        result = await service.get_session_result(
+        _, result = await service.get_completed_session_with_result(
             session_id=session_id,
             session_token=session_token,
         )
@@ -420,7 +421,7 @@ async def download_screening_report(
 
     try:
         # Метод уже проверяет токен и status=completed.
-        result = await service.get_session_result(
+        screening, result = await service.get_completed_session_with_result(
             session_id=session_id,
             session_token=session_token,
         )
@@ -453,12 +454,16 @@ async def download_screening_report(
         account = await find_auth_session(db, x_account_token)
         if account:
             profile = await db.get(PatientProfile, account.user_id)
-            return report_response(questionnaire, answers, result, profile=profile, is_guest=False)
-    return report_response(questionnaire, answers, result)
+            return report_response(
+                questionnaire, answers, result, completed_at=screening.completed_at,
+                profile=profile, is_guest=False,
+            )
+    return report_response(questionnaire, answers, result, completed_at=screening.completed_at)
 
 
 def report_response(
     questionnaire, answers, result, *,
+    completed_at: datetime | None,
     profile: PatientProfile | None = None, is_guest: bool = True,
 ):
     level = (
@@ -475,6 +480,7 @@ def report_response(
         level=level,
         red_flag_codes=result.red_flag_codes or [],
         weights_version=result.weights_version,
+        completed_at=completed_at,
         patient_name="Гость" if is_guest else (profile.name if profile else None),
         birth_year=profile.year_of_birth if profile else None,
     )
