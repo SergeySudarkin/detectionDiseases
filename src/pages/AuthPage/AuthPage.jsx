@@ -1,20 +1,26 @@
+import { useSignedIn } from "../../context/accountApi";
 import cls from "./AuthPage.module.css";
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { LoginForm } from "../../components/LoginForm/LoginForm";
 import { RegisterForm } from "../../components/RegisterForm/RegisterForm";
 
 export const AuthPage = () => {
     const location = useLocation();
+    if (useSignedIn()) {
+        const from = location.state?.results;
+        return <Navigate replace to={from?.pathname === "/results"
+            ? { pathname: "/results", search: from.search } : "/account"} />;
+    }
     const isRegister = location.pathname === "/register";
 
     return (
         <section className={cls.auth}>
             <div className={cls.authWrapper}>
                 <div className={`${cls.card} ${isRegister ? cls.flipped : ""}`}>
-                    <div className={cls.login}>
+                    <div className={cls.login} inert={isRegister}>
                         <LoginForm />
                     </div>
-                    <div className={cls.register}>
+                    <div className={cls.register} inert={!isRegister}>
                         <RegisterForm />
                     </div>
                 </div>

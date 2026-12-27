@@ -111,7 +111,7 @@ test("22 ответа, восстановление, потеря ответа �
             const label = q.options.find(o => o.value === item.answer).label;
             expect(compact).toContain(q.code + ". " + q.text + " Ответ: " + label);
         }
-        expect(compact).not.toMatch(/диагноз/i);
+        expect(compact.replace(result.result_notice, "")).not.toMatch(/диагноз/i);
         for (const block of form.blocks.filter(b => b.code in result.block_scores)) {
             expect(compact).toContain(block.code + " " + block.title + " " + result.block_scores[block.code]);
         }

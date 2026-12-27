@@ -1,10 +1,12 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import questionnaires, screening
+from app.api.v1.endpoints import account, auth, questionnaires, screening
 
 
 api_router = APIRouter()
 
 api_router.include_router(screening.router)
 api_router.include_router(questionnaires.router)
+api_router.include_router(auth.router)
+api_router.include_router(account.router)

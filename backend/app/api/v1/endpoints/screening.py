@@ -320,6 +320,10 @@ async def get_screening_result(
             detail="Result not found",
         ) from exc
 
+    return result_response(session_id, questionnaire, result)
+
+
+def result_response(session_id, questionnaire, result):
     level = (
         result.level.value
         if hasattr(result.level, "value")
@@ -441,6 +445,10 @@ async def download_screening_report(
             detail="Result not found",
         ) from exc
 
+    return report_response(questionnaire, answers, result)
+
+
+def report_response(questionnaire, answers, result):
     level = (
         result.level.value
         if hasattr(result.level, "value")

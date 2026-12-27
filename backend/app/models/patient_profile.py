@@ -26,7 +26,7 @@ class PatientProfile(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "year_of_birth BETWEEN 1920 AND 2025",
+            "year_of_birth BETWEEN 1900 AND 9999",
             name="year_of_birth",
         ),
     )
@@ -36,6 +36,9 @@ class PatientProfile(Base):
         ForeignKey("users.id", ondelete="CASCADE"),
         primary_key=True,
     )
+
+    name: Mapped[str | None] = mapped_column(String(150))
+    diagnosis: Mapped[str | None] = mapped_column(String(500))
 
     year_of_birth: Mapped[int | None] = mapped_column(
         SmallInteger,

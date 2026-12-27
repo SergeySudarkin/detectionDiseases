@@ -1,24 +1,21 @@
+import { useAuthForm } from "../../context/accountApi";
 import cls from "./LoginForm.module.css";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 export const LoginForm = ({ onSwitch }) => {
+    const location = useLocation();
     const navigate = useNavigate();
     const [showPassword, setShowPassword] = useState(false);
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        e.currentTarget.reset();
-        setShowPassword(false);
-        navigate("/account");
-    };
+    const { submit, error, busy } = useAuthForm("login");
 
     return (
         <div className={cls.formWrapper}>
             <h2 className={cls.title}>Вход</h2>
 
-            <form className={cls.form} onSubmit={handleSubmit}>
+            <form className={cls.form} onSubmit={submit}>
                 <label className={cls.label}>
                     <input
                         className={cls.input}
@@ -50,7 +47,8 @@ export const LoginForm = ({ onSwitch }) => {
                     </button>
                 </label>
 
-                <button className={cls.submit} type="submit">
+                {error && <p role="alert" style={{ color: "#a12534" }}>{error}</p>}
+                <button disabled={busy} className={cls.submit} type="submit">
                     Войти
                 </button>
             </form>
@@ -62,7 +60,7 @@ export const LoginForm = ({ onSwitch }) => {
                     type="button"
                     onClick={() => {
                         onSwitch?.();
-                        navigate("/register");
+                        navigate("/register", { state: location.state });
                     }}
                 >
                     Зарегистрироваться

@@ -213,7 +213,7 @@ print(*sorted(Base.metadata.tables), sep='\n')
 PYCODE
 ```
 
-Ожидаются **14 прикладных таблиц**. `alembic_version` — служебная таблица; Alembic создаст её отдельно.
+Ожидаются **15 прикладных таблиц**. `alembic_version` — служебная таблица; Alembic создаст её отдельно.
 
 ### Учётные данные мигратора
 
@@ -426,3 +426,26 @@ DB_USER=detection_migrator DB_PASSWORD="$MIGRATOR_PASSWORD" \
 - [PostgreSQL: ALTER DEFAULT PRIVILEGES](https://www.postgresql.org/docs/current/sql-alterdefaultprivileges.html)
 - [Alembic: Autogenerate](https://alembic.sqlalchemy.org/en/latest/autogenerate.html)
 - [Alembic: Operations](https://alembic.sqlalchemy.org/en/latest/ops.html)
+
+## API личного кабинета
+
+Из каталога `backend` установите зависимости командой `python -m pip install -r requirements.txt` и примените `alembic upgrade head` с правами мигратора. В Docker Compose миграции выполняет сервис `migrate`.
+
+Все пути ниже начинаются с `/api/v1`. Тела запросов передаются в JSON. Схемы доступны в `/docs`.
+
+| Метод и путь | Назначение |
+|---|---|
+| POST `/auth/register` | `email`, `password` (8–256 символов), `confirmPassword`, `consent: true`. Создаёт профиль и сессию. При повторном email возвращает 409. |
+| POST `/auth/login` | `email`, `password`. При неверных данных возвращает 401. |
+| POST `/auth/logout` | Отзывает текущий токен. |
+| GET / PATCH `/account/profile` | Поля `name`, `birthYear`, `diagnosis`, `sex`. PATCH меняет только переданные поля. Для очистки используйте null. |
+| GET / POST `/account/medications` | Список и добавление препарата. Поля `name`, `dosage`, `frequency`, `time` (текст), `reminder` (флаг, без отправки уведомлений). |
+| PUT / DELETE `/account/medications/{id}` | Полная замена полей или снятие препарата с активного списка. |
+| POST `/account/screenings/{id}/claim` | Привязка завершённой гостевой анкеты. Передайте её `session_token` в теле запроса. |
+| GET `/account/screenings` | История от новых результатов к старым. Даты в ISO 8601. |
+| GET `/account/screenings/{id}` | Детали результата. |
+| GET `/account/screenings/{id}/report.pdf` | PDF для владельца. |
+
+Регистрация и вход возвращают `access_token`, `token_type` и `expires_at`. Для выхода и всех запросов кабинета передавайте `Authorization: Bearer <access_token>`. Срок действия составляет 24 часа. Для нового скрининга пройдите гостевой сценарий и вызовите `claim` после завершения. После успешного ответа 204 удалите гостевой токен из хранилища клиента. Повторная привязка и гостевой доступ больше недоступны.
+
+Для интеграционных тестов укажите отдельную тестовую БД с применёнными миграциями и выполните `ENVIRONMENT=testing python -m pytest -q`. Тесты создают записи в этой БД.

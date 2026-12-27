@@ -1,8 +1,10 @@
+import { useSignedIn } from "../../context/accountApi";
 import cls from "./MobNav.module.css"
 import { Link } from "react-router-dom";
 import { Cross } from "../Cross/Cross";
 
 export const MobNav = ({ isMenuOpen, setIsMenuOpen }) => {
+    const signedIn = useSignedIn();
     const closeMenu = () => setIsMenuOpen(false);
 
     return (
@@ -21,8 +23,10 @@ export const MobNav = ({ isMenuOpen, setIsMenuOpen }) => {
                     </ul >
                 </nav >
                 <div className={cls.mobButtons}>
-                    <Link to="/login" onClick={closeMenu}>Войти</Link>
-                    <Link to="/register" onClick={closeMenu}>Зарегистрироваться</Link>
+                    {signedIn ? <Link to="/account" onClick={closeMenu}>Личный кабинет</Link> : <>
+                        <Link to="/login" onClick={closeMenu}>Войти</Link>
+                        <Link to="/register" onClick={closeMenu}>Зарегистрироваться</Link>
+                    </>}
                 </div>
                 <Cross isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
             </div>

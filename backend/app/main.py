@@ -3,7 +3,10 @@ from contextlib import asynccontextmanager
 
 import app.models  # Регистрация всех ORM-моделей
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import configure_mappers
 
@@ -41,10 +44,19 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    if request.url.path.startswith(("/api/v1/auth/", "/api/v1/account/")):
+        # Never echo passwords, guest tokens or medical input in error responses.
+        errors = [{k: err[k] for k in ("loc", "msg", "type")} for err in exc.errors()]
+        return JSONResponse({"detail": errors}, status_code=422)
+    return await request_validation_exception_handler(request, exc)
+
+
 @app.middleware("http")
 async def prevent_session_caching(request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/api/v1/screening/"):
+    if request.url.path.startswith(("/api/v1/screening/", "/api/v1/auth/", "/api/v1/account/")):
         response.headers["Cache-Control"] = "no-store"
     return response
 

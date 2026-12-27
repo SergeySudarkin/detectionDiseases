@@ -1,11 +1,12 @@
+import { useAuthForm } from "../../context/accountApi";
 import cls from "./RegisterForm.module.css";
-import { useNavigate } from "react-router-dom";
-import { useState, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
 export const RegisterForm = ({ onSwitch }) => {
+    const location = useLocation();
     const navigate = useNavigate();
-    const confirmPasswordRef = useRef(null);
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -16,28 +17,13 @@ export const RegisterForm = ({ onSwitch }) => {
     const passwordsMatch =
         confirmPassword.length === 0 || password === confirmPassword;
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        if (password !== confirmPassword) {
-            confirmPasswordRef.current?.focus();
-        } else {
-            e.currentTarget.reset();
-
-            setPassword("");
-            setConfirmPassword("");
-            setShowPassword(false);
-            setShowConfirmPassword(false);
-
-            navigate("/login");
-        }
-    };
+    const { submit, error, busy } = useAuthForm("register");
 
     return (
         <div className={cls.formWrapper}>
             <h2 className={cls.title}>Регистрация</h2>
 
-            <form className={cls.form} onSubmit={handleSubmit}>
+            <form className={cls.form} onSubmit={submit}>
                 <label className={cls.label}>
                     <input
                         className={cls.input}
@@ -54,7 +40,9 @@ export const RegisterForm = ({ onSwitch }) => {
                         className={cls.input}
                         type={showPassword ? "text" : "password"}
                         name="password"
-                        placeholder="Придумайте пароль"
+                        minLength={8}
+                        maxLength={256}
+                        placeholder="Пароль от 8 символов"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required
@@ -76,7 +64,6 @@ export const RegisterForm = ({ onSwitch }) => {
                 <div className={cls.confirmPasswordWrapper}>
                     <label className={cls.label}>
                         <input
-                            ref={confirmPasswordRef}
                             className={`${cls.input} ${!passwordsMatch ? cls.inputError : ""
                                 }`}
                             type={showConfirmPassword ? "text" : "password"}
@@ -125,7 +112,8 @@ export const RegisterForm = ({ onSwitch }) => {
                     </span>
                 </label>
 
-                <button className={cls.submit} type="submit">
+                {error && <p role="alert" style={{ color: "#a12534" }}>{error}</p>}
+                <button disabled={busy} className={cls.submit} type="submit">
                     Зарегистрироваться
                 </button>
             </form>
@@ -137,7 +125,7 @@ export const RegisterForm = ({ onSwitch }) => {
                     type="button"
                     onClick={() => {
                         onSwitch?.();
-                        navigate("/login");
+                        navigate("/login", { state: location.state });
                     }}
                 >
                     Войти

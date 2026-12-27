@@ -21,7 +21,7 @@ export const ScreeningPage = () => {
 
     // Плавная прокрутка к началу анкеты
     const scrollToTop = () => {
-        navigate("#screening-top");
+        navigate({ search, hash: "#screening-top" });
     };
 
     // Поиск обязательных вопросов без ответов

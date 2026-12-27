@@ -1,17 +1,18 @@
+import { request, useAction } from "../../../context/accountApi";
 
 import cls from "./ProfileInfo.module.css";
 import { useState } from "react";
 import { UserRound, CalendarDays, Stethoscope, Pencil, Save, X, AlertCircle } from "lucide-react";
 
-export const ProfileInfo = () => {
+function fields(profile) {
+    return { name: profile.name ?? "", birthYear: profile.birthYear ?? "", diagnosis: profile.diagnosis ?? "" };
+}
+
+export const ProfileInfo = ({ profile }) => {
+    const { run, busy, error } = useAction();
     const [isEditing, setIsEditing] = useState(false);
 
-    const [userInfo, setUserInfo] = useState({
-        name: "",
-        birthYear: "",
-        diagnosis: "",
-    });
-
+    const [userInfo, setUserInfo] = useState(() => fields(profile));
     const [formData, setFormData] = useState(userInfo);
     const [yearError, setYearError] = useState("");
 
@@ -61,9 +62,12 @@ export const ProfileInfo = () => {
             return;
         }
 
-        setUserInfo(formData);
-        setYearError("");
-        setIsEditing(false);
+        run(async () => {
+            const saved = await request("/account/profile", "PATCH", formData);
+            setUserInfo(fields(saved));
+            setYearError("");
+            setIsEditing(false);
+        });
     };
 
     const handleCancel = () => {
@@ -74,6 +78,7 @@ export const ProfileInfo = () => {
 
     return (
         <section className={cls.profile}>
+            {error && <p role="alert">{error}</p>}
             <div className={cls.header}>
                 <div className={cls.title}>
                     <UserRound size={22} />
@@ -81,7 +86,7 @@ export const ProfileInfo = () => {
                 </div>
 
                 {!isEditing ? (
-                    <button
+                    <button disabled={busy}
                         type="button"
                         className={cls.editButton}
                         onClick={handleEdit}
@@ -91,7 +96,7 @@ export const ProfileInfo = () => {
                     </button>
                 ) : (
                     <div className={cls.actions}>
-                        <button
+                        <button disabled={busy}
                             type="button"
                             className={cls.saveButton}
                             onClick={handleSave}
@@ -100,7 +105,7 @@ export const ProfileInfo = () => {
                             Сохранить
                         </button>
 
-                        <button
+                        <button disabled={busy}
                             type="button"
                             className={cls.cancelButton}
                             onClick={handleCancel}
@@ -122,9 +127,9 @@ export const ProfileInfo = () => {
                         <span>Имя</span>
 
                         {isEditing ? (
-                            <input
+                            <input disabled={busy}
                                 type="text"
-                                name="name"
+                                name="name" maxLength={150}
                                 value={formData.name}
                                 onChange={handleChange}
                                 placeholder="Введите имя"
@@ -145,7 +150,7 @@ export const ProfileInfo = () => {
 
                         {isEditing ? (
                             <>
-                                <input
+                                <input disabled={busy}
                                     type="number"
                                     name="birthYear"
                                     value={formData.birthYear}
@@ -177,9 +182,9 @@ export const ProfileInfo = () => {
                         <span>Диагноз</span>
 
                         {isEditing ? (
-                            <input
+                            <input disabled={busy}
                                 type="text"
-                                name="diagnosis"
+                                name="diagnosis" maxLength={500}
                                 value={formData.diagnosis}
                                 onChange={handleChange}
                                 placeholder="Необязательно"

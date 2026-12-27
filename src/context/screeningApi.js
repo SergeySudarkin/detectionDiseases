@@ -59,6 +59,10 @@ export async function complete(session) {
 
 export async function download(session) {
     const blob = await call(session, "/report.pdf", { pdf: true });
+    savePdf(blob);
+}
+
+export function savePdf(blob) {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "screening-report.pdf";

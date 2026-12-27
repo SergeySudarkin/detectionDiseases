@@ -1,53 +1,26 @@
+import { request, useAction } from "../../../context/accountApi";
 
 import cls from "./ScreeningResults.module.css";
 import { Link } from "react-router-dom";
 import { ClipboardCheck, CalendarDays, ChevronRight, AlertTriangle, ClipboardList } from "lucide-react";
 
-// null — пользователь ещё не проходил скрининг
-const lastResult = {
-    date: "15 ноября 2026",
-    score: 3,
-    level: "Низкий",
-    status: "low",
-    hasRedFlags: true,
-};
+import { useState } from "react";
+import { savePdf } from "../../../context/screeningApi";
 
-const screeningHistory = [
-    {
-        id: 1,
-        date: "15 ноября 2026",
-        score: 3,
-        level: "Низкий",
-        status: "low",
-        hasRedFlags: true,
-    },
-    {
-        id: 2,
-        date: "20 октября 2026",
-        score: 8,
-        level: "Средний",
-        status: "medium",
-        hasRedFlags: false,
-    },
-    {
-        id: 3,
-        date: "10 сентября 2026",
-        score: 14,
-        level: "Высокий",
-        status: "high",
-        hasRedFlags: false,
-    },
-    {
-        id: 4,
-        date: "5 августа 2026",
-        score: 3,
-        level: "Низкий",
-        status: "low",
-        hasRedFlags: false,
-    },
-];
+const dateFormat = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long" });
 
-export const ScreeningResults = () => {
+export const ScreeningResults = ({ history }) => {
+    const [detail, setDetail] = useState(null);
+    const { run, busy, error } = useAction();
+    const screeningHistory = history.map(item => ({ ...item, date: dateFormat.format(new Date(item.date)) }));
+    const lastResult = screeningHistory[0];
+
+    function toggle(id) {
+        run(async () => {
+            setDetail(detail?.session_id === id ? null : await request("/account/screenings/" + id));
+        });
+    }
+
     const getStatusClass = (status) => {
         switch (status) {
             case "low":
@@ -140,45 +113,58 @@ export const ScreeningResults = () => {
                         <h4>История скринингов</h4>
 
                         {screeningHistory.map((item) => (
-                            <div className={cls.historyItem} key={item.id}>
-                                <div className={cls.historyInfo}>
-                                    <span className={cls.historyDate}>
-                                        {item.date}
-                                    </span>
-
-                                    <span className={cls.historyScore}>
-                                        {item.score} баллов
-                                    </span>
-                                </div>
-
-                                <div className={cls.historyRight}>
-                                    {item.hasRedFlags ? (
-                                        <span
-                                            className={`${cls.levelBadge} ${cls.redFlagsBadge}`}
-                                        >
-                                            <AlertTriangle size={14} />
-                                            Красные флаги
+                            <div key={item.id}>
+                                <div className={cls.historyItem}>
+                                    <div className={cls.historyInfo}>
+                                        <span className={cls.historyDate}>
+                                            {item.date}
                                         </span>
-                                    ) : (
-                                        <span
-                                            className={`${cls.levelBadge} ${getStatusClass(
-                                                item.status
-                                            )}`}
-                                        >
-                                            {item.level}
-                                        </span>
-                                    )}
 
-                                    <Link
-                                        to="#"
-                                        className={cls.detailsLink}
-                                        aria-label="Подробнее о результате"
-                                    >
-                                        <ChevronRight size={20} />
-                                    </Link>
+                                        <span className={cls.historyScore}>
+                                            {item.score} баллов
+                                        </span>
+                                    </div>
+
+                                    <div className={cls.historyRight}>
+                                        {item.hasRedFlags ? (
+                                            <span
+                                                className={`${cls.levelBadge} ${cls.redFlagsBadge}`}
+                                            >
+                                                <AlertTriangle size={14} />
+                                                Красные флаги
+                                            </span>
+                                        ) : (
+                                            <span
+                                                className={`${cls.levelBadge} ${getStatusClass(
+                                                    item.status
+                                                )}`}
+                                            >
+                                                {item.level}
+                                            </span>
+                                        )}
+
+                                        <button
+                                            disabled={busy}
+                                            aria-expanded={detail?.session_id === item.id}
+                                            onClick={() => toggle(item.id)}
+                                            className={cls.detailsLink}
+                                            aria-label="Подробнее о результате"
+                                        >
+                                            <ChevronRight size={20} />
+                                        </button>
+                                    </div>
                                 </div>
+                                {detail?.session_id === item.id && <div className={cls.detail}>
+                                    <strong>{detail.level_label}</strong>
+                                    <p>{detail.result_text}</p>
+                                    <p>{detail.result_notice}</p>
+                                    <button className={cls.startLink} disabled={busy} onClick={() => run(async () => {
+                                        savePdf(await request("/account/screenings/" + item.id + "/report.pdf"));
+                                    })}>Скачать PDF</button>
+                                </div>}
                             </div>
                         ))}
+                        {error && <p role="alert">{error}</p>}
                     </div>
                 </>
             )}

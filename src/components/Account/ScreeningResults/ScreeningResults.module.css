@@ -328,3 +328,13 @@
 		padding: 6px 9px;
 	}
 }
+
+.detail {
+	padding: 18px;
+	line-height: 1.55;
+	color: #253452;
+	background: #f5f7fa;
+	border-radius: 12px;
+}
+.detail p { margin-top: 10px; }
+.detail button { cursor: pointer; border: 0; }

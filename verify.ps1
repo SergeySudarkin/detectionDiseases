@@ -12,7 +12,7 @@ try {
     $env:API_PORT = '0'
     $env:WEB_PORT = '0'
     Invoke-ConnectCompose up -d --wait --build
-    Invoke-ConnectCompose exec -T api python -m pytest -p no:cacheprovider -q
+    Invoke-ConnectCompose exec -T -e ENVIRONMENT=testing api python -m pytest -p no:cacheprovider -q
     Invoke-ConnectCompose run --rm --build --no-deps checks
     # Verify both authorized and refused guest access in the isolated database.
     $audit = @'

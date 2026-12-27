@@ -67,13 +67,19 @@ function FormSession({ formId }) {
         return () => { active = false; };
     }, [key, formId]);
 
-    function resetScreening() {
-        clearWarning();
+    function forgetSession() {
+        if (readSession(key)?.id !== session?.id) return;
+        sessionStorage.removeItem(warningKey);
         sessionStorage.removeItem(key);
+        forget(session);
+    }
+
+    function resetScreening() {
+        forgetSession();
+        setWarning(null);
         setFinishing(false);
         setState({ quest: state.quest });
         setFailure(null);
-        forget(session);
     }
 
     async function run(task) {
@@ -177,7 +183,7 @@ function FormSession({ formId }) {
     }
 
     return <Outlet context={{
-        ...state, search, busy, finishing, start, finish, handleAnswer, resetScreening,
+        ...state, search, busy, finishing, start, finish, handleAnswer, resetScreening, forgetSession,
         currentBlockIndex: session?.block ?? 0,
         setCurrentBlockIndex: block => remember({ ...session, block }),
         pendingRedFlag: warning?.code || state.flags?.find(

@@ -1,3 +1,4 @@
+import { request, useAction } from "../../../context/accountApi";
 import cls from "./Medications.module.css";
 import { useState } from "react";
 import {
@@ -18,51 +19,26 @@ const initialFormData = {
     reminder: false,
 };
 
-export const Medications = () => {
-    const [medications, setMedications] = useState([
-        {
-            id: 1,
-            name: "Таблетка 1",
-            dosage: "10 мг",
-            frequency: "1 раз в неделю",
-            time: "Каждую пятницу",
-            reminder: true,
-        },
-        {
-            id: 2,
-            name: "Таблетка 2",
-            dosage: "5 мг",
-            frequency: "1 раз в неделю",
-            time: "Каждую субботу",
-            reminder: false,
-        },
-        {
-            id: 3,
-            name: "Таблетка 3",
-            dosage: "10 мг",
-            frequency: "Ежедневно",
-            time: "После завтрака",
-            reminder: true,
-        },
-    ]);
-
+export const Medications = ({ initial }) => {
+    const { run, busy, error } = useAction();
+    const [medications, setMedications] = useState(initial);
     const [isAdding, setIsAdding] = useState(false);
     const [editingId, setEditingId] = useState(null);
 
     const [formData, setFormData] = useState(initialFormData);
 
-    // Переключение напоминания
-    const handleReminderToggle = (id) => {
-        setMedications((prev) =>
-            prev.map((medication) =>
-                medication.id === id
-                    ? {
-                        ...medication,
-                        reminder: !medication.reminder,
-                    }
-                    : medication
-            )
-        );
+    const save = (id, fields, close) => run(async () => {
+        const path = "/account/medications";
+        const saved = id
+            ? await request(path + "/" + id, "PUT", fields)
+            : await request(path, "POST", fields);
+        setMedications(prev => id ? prev.map(item => item.id === id ? saved : item) : [...prev, saved]);
+        if (close) handleCancel();
+        else if (editingId === id) setFormData(prev => ({ ...prev, reminder: saved.reminder }));
+    });
+
+    const handleReminderToggle = ({ id, reminder, ...fields }) => {
+        save(id, { ...fields, reminder: !reminder }, false);
     };
 
     // Изменение полей формы
@@ -105,39 +81,14 @@ export const Medications = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        if (editingId !== null) {
-            setMedications((prev) =>
-                prev.map((medication) =>
-                    medication.id === editingId
-                        ? {
-                            ...medication,
-                            ...formData,
-                        }
-                        : medication
-                )
-            );
-        } else {
-            const newMedication = {
-                id: crypto.randomUUID(),
-                ...formData,
-            };
-
-            setMedications((prev) => [...prev, newMedication]);
-        }
-
-        handleCancel();
+        save(editingId, formData, true);
     };
 
-    // Удаление препарата
-    const handleDeleteMedication = (id) => {
-        setMedications((prev) =>
-            prev.filter((medication) => medication.id !== id)
-        );
-
-        if (editingId === id) {
-            handleCancel();
-        }
-    };
+    const handleDeleteMedication = (id) => run(async () => {
+        await request("/account/medications/" + id, "DELETE");
+        setMedications(prev => prev.filter(item => item.id !== id));
+        if (editingId === id) handleCancel();
+    });
 
     // Закрытие формы
     const handleCancel = () => {
@@ -148,13 +99,14 @@ export const Medications = () => {
 
     return (
         <section className={cls.medications}>
+            {error && <p role="alert">{error}</p>}
             <div className={cls.header}>
                 <div className={cls.title}>
                     <Pill size={22} />
                     <h3>Препараты и напоминания</h3>
                 </div>
 
-                <button
+                <button disabled={busy}
                     type="button"
                     className={cls.addButton}
                     onClick={handleOpenAddForm}
@@ -178,8 +130,8 @@ export const Medications = () => {
                     <div className={cls.formGrid}>
                         <label className={cls.field}>
                             <span>Название препарата</span>
-                            <input
-                                type="text"
+                            <input disabled={busy}
+                                type="text" maxLength={200}
                                 name="name"
                                 value={formData.name}
                                 onChange={handleChange}
@@ -190,8 +142,8 @@ export const Medications = () => {
 
                         <label className={cls.field}>
                             <span>Дозировка</span>
-                            <input
-                                type="text"
+                            <input disabled={busy}
+                                type="text" maxLength={200}
                                 name="dosage"
                                 value={formData.dosage}
                                 onChange={handleChange}
@@ -202,8 +154,8 @@ export const Medications = () => {
 
                         <label className={cls.field}>
                             <span>Частота приёма</span>
-                            <input
-                                type="text"
+                            <input disabled={busy}
+                                type="text" maxLength={200}
                                 name="frequency"
                                 value={formData.frequency}
                                 onChange={handleChange}
@@ -214,8 +166,8 @@ export const Medications = () => {
 
                         <label className={cls.field}>
                             <span>Время приёма</span>
-                            <input
-                                type="text"
+                            <input disabled={busy}
+                                type="text" maxLength={200}
                                 name="time"
                                 value={formData.time}
                                 onChange={handleChange}
@@ -226,7 +178,7 @@ export const Medications = () => {
                     </div>
 
                     <label className={cls.formReminder}>
-                        <input
+                        <input disabled={busy}
                             type="checkbox"
                             name="reminder"
                             checked={formData.reminder}
@@ -237,7 +189,7 @@ export const Medications = () => {
                     </label>
 
                     <div className={cls.formActions}>
-                        <button
+                        <button disabled={busy}
                             type="submit"
                             className={cls.saveButton}
                         >
@@ -246,7 +198,7 @@ export const Medications = () => {
                                 : "Добавить"}
                         </button>
 
-                        <button
+                        <button disabled={busy}
                             type="button"
                             className={cls.cancelButton}
                             onClick={handleCancel}
@@ -305,14 +257,14 @@ export const Medications = () => {
                                         : "Без напоминания"}
                                 </span>
 
-                                <button
+                                <button disabled={busy}
                                     type="button"
                                     className={`${cls.toggle} ${medication.reminder
                                         ? cls.toggleActive
                                         : ""
                                         }`}
                                     onClick={() =>
-                                        handleReminderToggle(medication.id)
+                                        handleReminderToggle(medication)
                                     }
                                     role="switch"
                                     aria-checked={medication.reminder}
@@ -323,7 +275,7 @@ export const Medications = () => {
                             </div>
 
                             <div className={cls.medicationActions}>
-                                <button
+                                <button disabled={busy}
                                     type="button"
                                     className={cls.editMedication}
                                     onClick={() =>
@@ -334,7 +286,7 @@ export const Medications = () => {
                                     Редактировать
                                 </button>
 
-                                <button
+                                <button disabled={busy}
                                     type="button"
                                     className={cls.deleteMedication}
                                     onClick={() =>
