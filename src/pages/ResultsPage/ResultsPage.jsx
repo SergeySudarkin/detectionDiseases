@@ -104,8 +104,9 @@ export const ResultsPage = () => {
                     </p>
                 </div>
 
+                {error && <p role="alert">{error}</p>}
                 <div className={cls.actions}>
-                    <div className={cls.navigationActions}>
+                    <div className={cls.actionGroup}>
                         <Link to="/" className={cls.button}>
                             На главную
                         </Link>
@@ -119,19 +120,20 @@ export const ResultsPage = () => {
                         </Link>
                     </div>
 
-                    {error && <p role="alert">{error}</p>}
-                    {signedIn ? (
-                        <button className={cls.button} disabled={busy || saving} onClick={saveResult}>
-                            Сохранить в кабинете
+                    <div className={cls.actionGroup}>
+                        {signedIn ? (
+                            <button className={cls.button} disabled={busy || saving} onClick={saveResult}>
+                                Сохранить в кабинете
+                            </button>
+                        ) : (
+                            <Link className={cls.button} to="/login" state={{ results: { pathname: "/results", search } }}>
+                                Войти и сохранить результат
+                            </Link>
+                        )}
+                        <button className={cls.button} type="button" disabled={busy || saving} onClick={download}>
+                            Скачать PDF
                         </button>
-                    ) : (
-                        <Link className={cls.button} to="/login" state={{ results: { pathname: "/results", search } }}>
-                            Войти и сохранить результат
-                        </Link>
-                    )}
-                    <button className={cls.button} type="button" disabled={busy || saving} onClick={download}>
-                        Скачать PDF
-                    </button>
+                    </div>
                 </div>
             </div>
         </section>

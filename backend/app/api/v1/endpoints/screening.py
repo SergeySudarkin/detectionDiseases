@@ -6,6 +6,7 @@ from fastapi import (
     APIRouter,
     Request,
     Depends,
+    Header,
     HTTPException,
     Security,
     status,
@@ -21,6 +22,7 @@ from app.schemas.screening_session import (
 )
 from app.services.screening_service import ScreeningService, ScreeningSessionNotActive, ScreeningSessionNotFound
 from app.api.dependencies import QuestionnaireLoaderDep
+from app.api.v1.endpoints.auth import find_auth_session
 
 from app.schemas.screening import (
     ScreeningAnswerSave,
@@ -28,6 +30,7 @@ from app.schemas.screening import (
     ScreeningAnswersResponse,
 )
 from app.models.access_audit import AccessAudit
+from app.models.patient_profile import PatientProfile
 from app.models.enums import AuditAction
 from app.services.scoring_engine import ScoringEngine, ScoringError
 from app.schemas.screening import ScreeningResultResponse
@@ -401,6 +404,7 @@ async def download_screening_report(
     db: DbSession,
     loader: QuestionnaireLoaderDep,
     guest: Guest,
+    x_account_token: Annotated[str | None, Header()] = None,
 ):
     session_token, _ = guest
 
@@ -445,10 +449,18 @@ async def download_screening_report(
             detail="Result not found",
         ) from exc
 
+    if x_account_token:
+        account = await find_auth_session(db, x_account_token)
+        if account:
+            profile = await db.get(PatientProfile, account.user_id)
+            return report_response(questionnaire, answers, result, profile=profile, is_guest=False)
     return report_response(questionnaire, answers, result)
 
 
-def report_response(questionnaire, answers, result):
+def report_response(
+    questionnaire, answers, result, *,
+    profile: PatientProfile | None = None, is_guest: bool = True,
+):
     level = (
         result.level.value
         if hasattr(result.level, "value")
@@ -463,6 +475,8 @@ def report_response(questionnaire, answers, result):
         level=level,
         red_flag_codes=result.red_flag_codes or [],
         weights_version=result.weights_version,
+        patient_name="Гость" if is_guest else (profile.name if profile else None),
+        birth_year=profile.year_of_birth if profile else None,
     )
 
     return Response(

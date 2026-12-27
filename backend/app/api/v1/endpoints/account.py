@@ -170,5 +170,6 @@ async def screening_report(session_id: UUID, db: SessionDep, session: CurrentSes
     ).order_by(ScreeningAnswer.id))
     answers = [ScreeningAnswerItem(question_code=row.question_code, answer=row.value["answer"])
                for row in rows]
+    profile = await db.get(PatientProfile, session.user_id)
     await record_access(db, session, AuditAction.EXPORT, "screening.report", session_id)
-    return report_response(form, answers, result)
+    return report_response(form, answers, result, profile=profile, is_guest=False)

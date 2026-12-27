@@ -26,15 +26,19 @@ def digest(value: str) -> bytes:
     return sha256(value.encode()).digest()
 
 
+async def find_auth_session(db: SessionDep, token: str) -> AuthSession | None:
+    return await db.scalar(select(AuthSession).where(
+        AuthSession.token_hash == digest(token),
+        AuthSession.expires_at > func.now(),
+    ))
+
+
 async def current_session(
     db: SessionDep,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Security(bearer)],
 ) -> AuthSession:
     if credentials:
-        session = await db.scalar(select(AuthSession).where(
-            AuthSession.token_hash == digest(credentials.credentials),
-            AuthSession.expires_at > func.now(),
-        ))
+        session = await find_auth_session(db, credentials.credentials)
         if session:
             return session
     raise HTTPException(401, "Требуется вход", headers={"WWW-Authenticate": "Bearer"})

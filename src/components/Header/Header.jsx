@@ -1,4 +1,4 @@
-import { useSignedIn } from "../../context/accountApi";
+import { logout, useAction, useSignedIn } from "../../context/accountApi";
 import cls from "./Header.module.css";
 import { Link } from "react-router-dom";
 import { Burger } from "../Burger/Burger";
@@ -8,6 +8,14 @@ import { useState } from "react";
 export const Header = () => {
     const signedIn = useSignedIn();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const { busy, error, run } = useAction();
+
+    function handleLogout() {
+        run(async () => {
+            await logout();
+            setIsMenuOpen(false);
+        });
+    }
 
     return (
         <>
@@ -31,15 +39,20 @@ export const Header = () => {
                         </ul >
                     </nav >
                     <div className={cls.headerLinks}>
-                        {signedIn ? <Link className={cls.authLink} to="/account">Личный кабинет</Link> : <>
+                        {signedIn ? <>
+                            <Link className={cls.authLink} to="/account">Личный кабинет</Link>
+                            <button type="button" className={cls.authLink} disabled={busy} onClick={handleLogout}>Выйти</button>
+                        </> : <>
                             <Link className={cls.authLink} to="/login">Войти</Link>
                             <Link className={cls.authLink} to="/register">Зарегистрироваться</Link>
                         </>}
                     </div>
                     <Burger isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
                 </div>
+                {!isMenuOpen && error && <p className={cls.error} role="alert">{error}</p>}
             </header>
-            <MobNav isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+            <MobNav isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} signedIn={signedIn}
+                onLogout={handleLogout} logoutBusy={busy} logoutError={error} />
         </>
     );
 };

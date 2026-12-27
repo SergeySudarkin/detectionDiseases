@@ -79,11 +79,23 @@
 	color: var(--text-color);
 	font-weight: 700;
 	text-transform: uppercase;
+	white-space: nowrap;
 	transition: color 0.3s;
 }
 
 .authLink:hover {
 	color: var(--color-black);
+}
+
+.authLink:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 4px;
+}
+
+.error {
+	text-align: center;
+	padding: 8px 16px;
+	color: var(--text-color);
 }
 
 @media (max-width: 1280px) {

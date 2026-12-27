@@ -1,8 +1,11 @@
+import { readToken } from "./accountApi";
+
 const sessions = "/screening/sessions";
 
-async function request(path, { session, method = "GET", data, pdf = false } = {}) {
+async function request(path, { session, method = "GET", data, pdf = false, accountToken } = {}) {
     const headers = {};
     if (session) headers.Authorization = "Bearer " + session.session_token;
+    if (accountToken) headers["X-Account-Token"] = accountToken;
     if (data) headers["Content-Type"] = "application/json";
     const response = await fetch("/api/v1" + path, {
         method, headers, body: JSON.stringify(data),
@@ -58,7 +61,7 @@ export async function complete(session) {
 }
 
 export async function download(session) {
-    const blob = await call(session, "/report.pdf", { pdf: true });
+    const blob = await call(session, "/report.pdf", { pdf: true, accountToken: readToken() });
     savePdf(blob);
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { logout, request, useAction, useSignedIn } from "../../context/accountApi";
+import { request, useSignedIn } from "../../context/accountApi";
 import cls from "./AccountPage.module.css";
 import { ProfileInfo } from "../../components/Account/ProfileInfo/ProfileInfo";
 import { ScreeningResults } from "../../components/Account/ScreeningResults/ScreeningResults";
@@ -11,7 +11,6 @@ export const AccountPage = () => useSignedIn() ? <Account /> : <Navigate replace
 function Account() {
     const [data, setData] = useState(null);
     const [failure, setFailure] = useState("");
-    const { busy, error, run } = useAction();
 
     useEffect(() => {
         let active = true;
@@ -29,8 +28,6 @@ function Account() {
                 <div className={cls.info}>
                     <h2>Личный кабинет</h2>
                     <p>Управляйте своей информацией и следите за результатами.</p>
-                    <button disabled={busy} onClick={() => run(logout)}>Выйти</button>
-                    {error && <p role="alert">{error}</p>}
                     {failure && <>
                         <p role="alert">{failure}</p>
                         <button onClick={() => window.location.reload()}>Повторить</button>

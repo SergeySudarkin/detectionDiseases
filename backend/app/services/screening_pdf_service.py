@@ -82,6 +82,8 @@ def generate_screening_pdf(
     level: str,
     red_flag_codes: list[str],
     weights_version: str,
+    patient_name: str | None = "Гость",
+    birth_year: int | None = None,
 ) -> bytes:
 
     register_pdf_font()
@@ -190,12 +192,15 @@ def generate_screening_pdf(
     header = Table(
         [
             [
-                Paragraph("Анкета: " + plain(questionnaire.id), metadata),
-                Paragraph("Пациент: Гость", metadata_right),
-            ],
-            [
-                Paragraph("Версия правил расчёта: " + plain(weights_version), metadata),
-                Paragraph(f"Дата выгрузки: {exported_at} МСК", metadata_right),
+                [
+                    Paragraph("Анкета: " + plain(questionnaire.id), metadata),
+                    Paragraph("Версия правил расчёта: " + plain(weights_version), metadata),
+                ],
+                [
+                    Paragraph("Пациент: " + plain(patient_name or "Не указано"), metadata_right),
+                    Paragraph("Год рождения: " + plain(birth_year or "Не указан"), metadata_right),
+                    Paragraph(f"Дата выгрузки: {exported_at} МСК", metadata_right),
+                ],
             ],
         ],
         colWidths=[document.width / 2] * 2,

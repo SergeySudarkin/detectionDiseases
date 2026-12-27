@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 
 const key = "account.token";
-const readToken = () => sessionStorage.getItem(key);
+export const readToken = () => sessionStorage.getItem(key);
 function subscribe(callback) {
     window.addEventListener("account-change", callback);
     return () => window.removeEventListener("account-change", callback);
