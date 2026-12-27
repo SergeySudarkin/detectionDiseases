@@ -17,10 +17,10 @@ export const AuthPage = () => {
         <section className={cls.auth}>
             <div className={cls.authWrapper}>
                 <div className={`${cls.card} ${isRegister ? cls.flipped : ""}`}>
-                    <div className={cls.login} inert={isRegister}>
+                    <div className={cls.login} inert={isRegister} aria-hidden={isRegister}>
                         <LoginForm />
                     </div>
-                    <div className={cls.register} inert={!isRegister}>
+                    <div className={cls.register} inert={!isRegister} aria-hidden={!isRegister}>
                         <RegisterForm />
                     </div>
                 </div>

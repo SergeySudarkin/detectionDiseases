@@ -11,9 +11,9 @@ export const Advice = () => {
     }
 
     return (
-        <section className={cls.advice} aria-label="advice section">
+        <section className={cls.advice} aria-labelledby="advice-title">
             <div className={cls.adviceWrapper}>
-                <h2 className={cls.adviceTitle} aria-label="advice title">Медицинский совет</h2>
+                <h2 className={cls.adviceTitle} id="advice-title">Медицинский совет</h2>
                 <p className={cls.adviceDesc}>Полезная информация о симптомах, профилактике и заботе о здоровье суставов.</p>
                 <div className={cls.accordion}>
                     {adviceList.map(advice =>

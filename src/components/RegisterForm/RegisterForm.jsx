@@ -21,7 +21,7 @@ export const RegisterForm = ({ onSwitch }) => {
 
     return (
         <div className={cls.formWrapper}>
-            <h2 className={cls.title}>Регистрация</h2>
+            <h1 className={cls.title}>Регистрация</h1>
 
             <form className={cls.form} onSubmit={submit}>
                 <label className={cls.label}>
@@ -35,10 +35,11 @@ export const RegisterForm = ({ onSwitch }) => {
                     <span className={cls.labelText}>Email</span>
                 </label>
 
-                <label className={cls.label}>
+                <div className={cls.label}>
                     <input
                         className={cls.input}
                         type={showPassword ? "text" : "password"}
+                        id="register-password"
                         name="password"
                         minLength={8}
                         maxLength={256}
@@ -47,11 +48,12 @@ export const RegisterForm = ({ onSwitch }) => {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                     />
-                    <span className={cls.labelText}>Пароль</span>
+                    <label className={cls.labelText} htmlFor="register-password">Пароль</label>
 
                     <button
                         className={cls.passwordToggle}
                         type="button"
+                        aria-controls="register-password"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={
                             showPassword ? "Скрыть пароль" : "Показать пароль"
@@ -59,35 +61,38 @@ export const RegisterForm = ({ onSwitch }) => {
                     >
                         {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                     </button>
-                </label>
+                </div>
 
                 <div className={cls.confirmPasswordWrapper}>
-                    <label className={cls.label}>
+                    <div className={cls.label}>
                         <input
                             className={`${cls.input} ${!passwordsMatch ? cls.inputError : ""
                                 }`}
                             type={showConfirmPassword ? "text" : "password"}
+                            id="register-confirm-password"
                             name="confirmPassword"
                             placeholder="Повторите пароль"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
+                            aria-invalid={!passwordsMatch || undefined}
                             required
                         />
 
-                        <span className={cls.labelText}>
+                        <label className={cls.labelText} htmlFor="register-confirm-password">
                             Повторите пароль
-                        </span>
+                        </label>
 
                         <button
                             className={cls.passwordToggle}
                             type="button"
+                            aria-controls="register-confirm-password"
                             onClick={() =>
                                 setShowConfirmPassword(!showConfirmPassword)
                             }
                             aria-label={
                                 showConfirmPassword
-                                    ? "Скрыть пароль"
-                                    : "Показать пароль"
+                                    ? "Скрыть повтор пароля"
+                                    : "Показать повтор пароля"
                             }
                         >
                             {showConfirmPassword ? (
@@ -96,7 +101,7 @@ export const RegisterForm = ({ onSwitch }) => {
                                 <Eye size={20} />
                             )}
                         </button>
-                    </label>
+                    </div>
                 </div>
 
                 <label className={cls.consent}>

@@ -3,17 +3,27 @@ import cls from "./Header.module.css";
 import { Link } from "react-router-dom";
 import { Burger } from "../Burger/Burger";
 import { MobNav } from "../MobNav/MobNav";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const Header = () => {
     const signedIn = useSignedIn();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const menuRef = useRef(null);
     const { busy, error, run } = useAction();
+
+    useEffect(() => {
+        const desktop = window.matchMedia("(width > 1200px)");
+        const closeOnDesktop = event => {
+            if (event.matches) menuRef.current?.close();
+        };
+        desktop.addEventListener("change", closeOnDesktop);
+        return () => desktop.removeEventListener("change", closeOnDesktop);
+    }, []);
 
     function handleLogout() {
         run(async () => {
             await logout();
-            setIsMenuOpen(false);
+            menuRef.current?.close();
         });
     }
 
@@ -26,7 +36,7 @@ export const Header = () => {
                             Detection <span>Diseases</span>
                         </Link>
                     </div>
-                    <nav className={cls.menu}>
+                    <nav className={cls.menu} aria-label="Основная навигация">
                         <ul className={cls.menuList}>
                             <li className={cls.menuItem}>
                                 <Link to="/#work-id">
@@ -47,11 +57,14 @@ export const Header = () => {
                             <Link className={cls.authLink} to="/register">Зарегистрироваться</Link>
                         </>}
                     </div>
-                    <Burger isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
+                    <Burger isMenuOpen={isMenuOpen} onOpen={() => {
+                        menuRef.current.showModal();
+                        setIsMenuOpen(true);
+                    }} />
                 </div>
                 {!isMenuOpen && error && <p className={cls.error} role="alert">{error}</p>}
             </header>
-            <MobNav isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} signedIn={signedIn}
+            <MobNav dialogRef={menuRef} onClose={() => setIsMenuOpen(false)} signedIn={signedIn}
                 onLogout={handleLogout} logoutBusy={busy} logoutError={error} />
         </>
     );

@@ -40,9 +40,9 @@ export const ResultsPage = () => {
     return (
         <section className={cls.results}>
             <div className={cls.wrapper}>
-                <h2 className={cls.title}>
+                <h1 className={cls.title}>
                     Результаты анкетирования
-                </h2>
+                </h1>
 
                 <div className={`${cls.riskCard} ${riskClasses[result.level]}`}>
                     <p className={cls.riskLabel}>
@@ -55,17 +55,17 @@ export const ResultsPage = () => {
                 </div>
 
                 <div className={cls.description}>
-                    <h3 className={cls.sectionTitle}>
+                    <h2 className={cls.sectionTitle}>
                         Заключение
-                    </h3>
+                    </h2>
 
                     <p>{result.result_text}</p>
                 </div>
 
                 <section className={cls.description}>
-                    <h3 className={cls.sectionTitle}>
+                    <h2 className={cls.sectionTitle}>
                         {isMainForm ? "Баллы по блокам" : "Что повлияло на результат"}
-                    </h3>
+                    </h2>
                     <dl className={cls.breakdown}>
                         {scoredBlocks.map(({ code, title }) => {
                             const score = result.block_scores[code];
@@ -83,9 +83,9 @@ export const ResultsPage = () => {
 
                 {result.red_flag_codes.length > 0 && (
                     <div className={cls.redFlags}>
-                        <h3 className={cls.sectionTitle}>
+                        <h2 className={cls.sectionTitle}>
                             Обнаруженные красные флаги
-                        </h3>
+                        </h2>
 
                         <ul>
                             {result.red_flag_codes.map((code) => (

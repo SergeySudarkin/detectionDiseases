@@ -2,13 +2,15 @@ import cls from "./MobNav.module.css"
 import { Link } from "react-router-dom";
 import { Cross } from "../Cross/Cross";
 
-export const MobNav = ({ isMenuOpen, setIsMenuOpen, signedIn, onLogout, logoutBusy, logoutError }) => {
-    const closeMenu = () => setIsMenuOpen(false);
+export const MobNav = ({ dialogRef, onClose, signedIn, onLogout, logoutBusy, logoutError }) => {
+    const closeMenu = () => dialogRef.current.close();
 
     return (
-        <div className={`${cls.mob} ${isMenuOpen ? cls.mobOpen : ""}`} inert={!isMenuOpen} aria-hidden={!isMenuOpen}>
+        <dialog ref={dialogRef} id="mobile-menu" className={cls.mob} aria-label="Меню сайта"
+            onCancel={event => event.preventDefault()} onClose={onClose}>
             <div className="container">
-                <nav className={cls.mobNav}>
+                <Cross onClose={closeMenu} />
+                <nav className={cls.mobNav} aria-label="Основная навигация">
                     <ul className={cls.mobList}>
                         <li className={cls.mobItem}>
                             <Link to="/#work-id" onClick={closeMenu}>
@@ -30,8 +32,7 @@ export const MobNav = ({ isMenuOpen, setIsMenuOpen, signedIn, onLogout, logoutBu
                     </>}
                     {logoutError && <p className={cls.error} role="alert">{logoutError}</p>}
                 </div>
-                <Cross isMenuOpen={isMenuOpen} setIsMenuOpen={setIsMenuOpen} />
             </div>
-        </div>
+        </dialog>
     );
 };

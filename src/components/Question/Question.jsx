@@ -3,11 +3,8 @@ import cls from "./Question.module.css";
 export const Question = ({ currentBlock, answers = {}, disabled, onAnswer }) => {
     return (
         <div className={cls.question}>
-            {currentBlock.title && (
-                <h2 className={cls.title}>
-                    {currentBlock.title}
-                </h2>
-            )}
+            {currentBlock.title ? <h1 className={cls.title}>{currentBlock.title}</h1>
+                : <h1 className="visuallyHidden">Блок {currentBlock.code}</h1>}
 
             {currentBlock.questions.map((question) => (
                 <fieldset className={cls.questionWrapper} key={question.code}>
@@ -21,6 +18,7 @@ export const Question = ({ currentBlock, answers = {}, disabled, onAnswer }) => 
                                 <input
                                     type="radio"
                                     disabled={disabled}
+                                    required={question.required}
                                     name={question.code}
                                     value={option.value}
                                     checked={answers[question.code] === option.value}

@@ -103,11 +103,12 @@ export const Medications = ({ initial }) => {
             <div className={cls.header}>
                 <div className={cls.title}>
                     <Pill size={22} />
-                    <h3>Препараты и напоминания</h3>
+                    <h2>Препараты и напоминания</h2>
                 </div>
 
                 <button disabled={busy}
                     type="button"
+                    aria-expanded={isAdding}
                     className={cls.addButton}
                     onClick={handleOpenAddForm}
                 >
@@ -121,11 +122,11 @@ export const Medications = ({ initial }) => {
                     className={cls.addForm}
                     onSubmit={handleSubmit}
                 >
-                    <h4>
+                    <h3 className={cls.formTitle}>
                         {editingId !== null
                             ? "Редактирование препарата"
                             : "Новый препарат"}
-                    </h4>
+                    </h3>
 
                     <div className={cls.formGrid}>
                         <label className={cls.field}>
@@ -219,7 +220,7 @@ export const Medications = ({ initial }) => {
 
                             <div className={cls.details}>
                                 <div className={cls.medicineHeader}>
-                                    <h4>{medication.name}</h4>
+                                    <h3 id={`medication-name-${medication.id}`}>{medication.name}</h3>
                                     <span className={cls.dosage}>
                                         {medication.dosage}
                                     </span>
@@ -278,6 +279,7 @@ export const Medications = ({ initial }) => {
                                 <button disabled={busy}
                                     type="button"
                                     className={cls.editMedication}
+                                    aria-describedby={`medication-name-${medication.id}`}
                                     onClick={() =>
                                         handleEditMedication(medication)
                                     }
@@ -289,6 +291,7 @@ export const Medications = ({ initial }) => {
                                 <button disabled={busy}
                                     type="button"
                                     className={cls.deleteMedication}
+                                    aria-describedby={`medication-name-${medication.id}`}
                                     onClick={() =>
                                         handleDeleteMedication(medication.id)
                                     }

@@ -44,6 +44,16 @@ a {
 	color: inherit;
 }
 
+.visuallyHidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 body {
 	background-color: var(--main-bg-color);
 	color: var(--text-color);

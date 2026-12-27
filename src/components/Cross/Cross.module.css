@@ -12,6 +12,8 @@
 	padding: 0 15px;
 	position: absolute;
 	top: 13px;
+	z-index: 1;
+	cursor: pointer;
 }
 
 .mobIcon {

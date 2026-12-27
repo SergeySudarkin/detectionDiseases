@@ -9,16 +9,16 @@ export const Footer = () => {
         <footer className={cls.footer}>
             <div className="container">
                 <div className={cls.wrapper}>
-                    <address className={cls.address} aria-label="address">
+                    <address className={cls.address}>
                         <div>
-                            <Link className={cls.addressLink} to="/" aria-label="link to terms of use">Пользовательское соглашение</Link>
-                            <Link className={cls.addressLink} to="/" aria-label="link to privacy policy">Политика конфиденциальности</Link>
+                            <Link className={cls.addressLink} to="/">Пользовательское соглашение</Link>
+                            <Link className={cls.addressLink} to="/">Политика конфиденциальности</Link>
                         </div>
-                        <p className={cls.addressCopyright} aria-label="copyright">&copy; Detection Diseases {currentYear}. Все права защищены.</p>
+                        <p className={cls.addressCopyright}>&copy; Detection Diseases {currentYear}. Все права защищены.</p>
                     </address>
-                    <div className={cls.socials} aria-label="socials">
-                        <Link className={cls.socialsLink} to="https://github.com/SergeySudarkin/detectionDiseases" target="_blank" aria-label="link to github">
-                            <GitHubIcon className={cls.socialsLogo} aria-label="github icon" />
+                    <div className={cls.socials}>
+                        <Link className={cls.socialsLink} to="https://github.com/SergeySudarkin/detectionDiseases" target="_blank" aria-label="Репозиторий проекта на GitHub, откроется в новой вкладке">
+                            <GitHubIcon className={cls.socialsLogo} aria-hidden="true" />
                         </Link>
                     </div>
                 </div>

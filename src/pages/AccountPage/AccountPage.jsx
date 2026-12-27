@@ -26,7 +26,7 @@ function Account() {
         <section className={cls.account}>
             <div className={cls.wrapper}>
                 <div className={cls.info}>
-                    <h2>Личный кабинет</h2>
+                    <h1>Личный кабинет</h1>
                     <p>Управляйте своей информацией и следите за результатами.</p>
                     {failure && <>
                         <p role="alert">{failure}</p>

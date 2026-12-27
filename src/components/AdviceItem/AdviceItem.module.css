@@ -8,6 +8,8 @@
 }
 
 .adviceQuestion {
+	width: 100%;
+	text-align: left;
 	font-size: 26px;
 	line-height: 133%;
 	letter-spacing: -0.03em;
@@ -24,13 +26,12 @@
 	color: var(--accordion-text-color);
 }
 
-.adviceQuestion::after {
-	content: "+";
+.indicator {
 	font-size: 38px;
 	transition: transform 0.2s ease;
 }
 
-.open .adviceQuestion::after {
+.open .indicator {
 	transform: rotate(45deg);
 }
 

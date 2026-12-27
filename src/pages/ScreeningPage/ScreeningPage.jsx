@@ -105,12 +105,12 @@ export const ScreeningPage = () => {
             <section className={cls.quest}>
                 <div className={cls.wrapperDisclaimer}>
                     <div className={cls.intro}>
-                        <h3 id="urgent-warning" tabIndex={-1} className={cls.introTitle}>
+                        <h1 id="urgent-warning" tabIndex={-1} aria-describedby="urgent-warning-text" className={cls.introTitle}>
                             {search ? "Тестовый флаг" : "Обратите внимание на ваше состояние"}
-                        </h3>
+                        </h1>
 
                         <p className={cls.introText}>
-                            <span role="alert">{quest.urgent_text}</span>
+                            <span id="urgent-warning-text" role="alert">{quest.urgent_text}</span>
                             {busy && <span role="status"> Сохраняем ответ…</span>}
                             <br />Учебный режим. Результат не заменяет консультацию врача.
                         </p>
@@ -136,9 +136,9 @@ export const ScreeningPage = () => {
             <section className={cls.quest}>
                 <div className={cls.wrapperDisclaimer}>
                     <div className={cls.intro}>
-                        <h3 className={cls.introTitle}>
+                        <h1 className={cls.introTitle}>
                             Перед началом анкетирования
-                        </h3>
+                        </h1>
 
                         <p className={cls.introText}>
                             {search ? "Тестовая анкета " + quest.id :
@@ -209,19 +209,22 @@ export const ScreeningPage = () => {
         <section className={cls.quest}>
             <div className={cls.wrapperScreening}>
                 <div className={cls.progressInfo}>
-                    <p className={cls.blocks}>
+                    <div className={cls.blocks} role="group" aria-label="Блоки анкеты">
                         {blocks.map((block, index) => (
                             <button
                                 key={block.code}
+                                type="button"
+                                aria-label={`Блок ${block.code}. ${block.title || index + 1}`}
+                                aria-current={currentBlockIndex === index ? "step" : undefined}
                                 className={`${cls.block} ${currentBlock.code === block.code ? cls.blockActive : ""}`}
                                 onClick={() => handleBlock(index)}
                             >
                                 {block.code}
                             </button>
                         ))}
-                    </p>
+                    </div>
 
-                    <p className={cls.questionsInfo}>
+                    <p className={cls.questionsInfo} aria-live="polite">
                         Блок {currentBlockIndex + 1} из {blocks.length}
                     </p>
 
@@ -235,6 +238,7 @@ export const ScreeningPage = () => {
                     role="progressbar"
                     aria-label="Положение в анкете"
                     aria-valuenow={Math.round(progress)}
+                    aria-valuetext={`Блок ${currentBlockIndex + 1} из ${blocks.length}`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                 >

@@ -13,7 +13,7 @@ export const LoginForm = ({ onSwitch }) => {
 
     return (
         <div className={cls.formWrapper}>
-            <h2 className={cls.title}>Вход</h2>
+            <h1 className={cls.title}>Вход</h1>
 
             <form className={cls.form} onSubmit={submit}>
                 <label className={cls.label}>
@@ -27,25 +27,27 @@ export const LoginForm = ({ onSwitch }) => {
                     <span className={cls.labelText}>Email</span>
                 </label>
 
-                <label className={cls.label}>
+                <div className={cls.label}>
                     <input
                         className={cls.input}
                         type={showPassword ? "text" : "password"}
+                        id="login-password"
                         name="password"
                         placeholder="Введите пароль"
                         required
                     />
-                    <span className={cls.labelText}>Пароль</span>
+                    <label className={cls.labelText} htmlFor="login-password">Пароль</label>
 
                     <button
                         className={cls.passwordToggle}
                         type="button"
+                        aria-controls="login-password"
                         onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
                     >
                         {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                     </button>
-                </label>
+                </div>
 
                 {error && <p role="alert" style={{ color: "#a12534" }}>{error}</p>}
                 <button disabled={busy} className={cls.submit} type="submit">

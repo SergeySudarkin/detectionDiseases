@@ -39,7 +39,7 @@ export const ScreeningResults = ({ history }) => {
             <div className={cls.header}>
                 <div className={cls.title}>
                     <ClipboardCheck size={22} />
-                    <h3>Результаты скрининга</h3>
+                    <h2>Результаты скрининга</h2>
                 </div>
             </div>
 
@@ -110,12 +110,12 @@ export const ScreeningResults = ({ history }) => {
                     </div>
 
                     <div className={cls.history}>
-                        <h4>История скринингов</h4>
+                        <h3>История скринингов</h3>
 
                         {screeningHistory.map((item) => (
                             <div key={item.id}>
                                 <div className={cls.historyItem}>
-                                    <div className={cls.historyInfo}>
+                                    <div className={cls.historyInfo} id={`screening-summary-${item.id}`}>
                                         <span className={cls.historyDate}>
                                             {item.date}
                                         </span>
@@ -144,8 +144,11 @@ export const ScreeningResults = ({ history }) => {
                                         )}
 
                                         <button
+                                            type="button"
                                             disabled={busy}
                                             aria-expanded={detail?.session_id === item.id}
+                                            aria-controls={`screening-detail-${item.id}`}
+                                            aria-describedby={`screening-summary-${item.id}`}
                                             onClick={() => toggle(item.id)}
                                             className={cls.detailsLink}
                                             aria-label="Подробнее о результате"
@@ -154,14 +157,17 @@ export const ScreeningResults = ({ history }) => {
                                         </button>
                                     </div>
                                 </div>
-                                {detail?.session_id === item.id && <div className={cls.detail}>
-                                    <strong>{detail.level_label}</strong>
-                                    <p>{detail.result_text}</p>
-                                    <p>{detail.result_notice}</p>
-                                    <button className={cls.startLink} disabled={busy} onClick={() => run(async () => {
-                                        savePdf(await request("/account/screenings/" + item.id + "/report.pdf"));
-                                    })}>Скачать PDF</button>
-                                </div>}
+                                <div className={cls.detail} id={`screening-detail-${item.id}`}
+                                    hidden={detail?.session_id !== item.id}>
+                                    {detail?.session_id === item.id && <>
+                                        <strong>{detail.level_label}</strong>
+                                        <p>{detail.result_text}</p>
+                                        <p>{detail.result_notice}</p>
+                                        <button type="button" className={cls.startLink} disabled={busy} onClick={() => run(async () => {
+                                            savePdf(await request("/account/screenings/" + item.id + "/report.pdf"));
+                                        })}>Скачать PDF</button>
+                                    </>}
+                                </div>
                             </div>
                         ))}
                         {error && <p role="alert">{error}</p>}

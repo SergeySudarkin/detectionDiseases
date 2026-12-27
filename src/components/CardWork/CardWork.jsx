@@ -19,10 +19,10 @@ export const CardWork = ({ icon, title, desc }) => {
     const Icon = icons[icon];
 
     return (
-        <figure className={`${cls.workCard} ${cls.card} ${cls[`card${icon}`]}`} aria-label="card">
-            <Icon className={`${cls.cardIcon} ${cls.cardIcon} ${cls[`cardIcon${icon}`]}`} aria-label={`${icon} icon`} />
-            <h3 className={cls.cardTitle} aria-label="card title">{title}</h3>
-            <p className={cls.cardDesc} aria-label="card description">{desc}</p>
+        <figure className={`${cls.workCard} ${cls.card} ${cls[`card${icon}`]}`}>
+            <Icon className={`${cls.cardIcon} ${cls[`cardIcon${icon}`]}`} aria-hidden="true" />
+            <h3 className={cls.cardTitle}>{title}</h3>
+            <p className={cls.cardDesc}>{desc}</p>
         </figure>
     );
 };

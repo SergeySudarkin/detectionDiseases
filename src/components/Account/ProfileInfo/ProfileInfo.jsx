@@ -82,7 +82,7 @@ export const ProfileInfo = ({ profile }) => {
             <div className={cls.header}>
                 <div className={cls.title}>
                     <UserRound size={22} />
-                    <h3>Личная информация</h3>
+                    <h2>Личная информация</h2>
                 </div>
 
                 {!isEditing ? (
@@ -124,10 +124,11 @@ export const ProfileInfo = ({ profile }) => {
                     </div>
 
                     <div className={cls.details}>
-                        <span>Имя</span>
+                        <span id="profile-name-label">Имя</span>
 
                         {isEditing ? (
                             <input disabled={busy}
+                                aria-labelledby="profile-name-label"
                                 type="text"
                                 name="name" maxLength={150}
                                 value={formData.name}
@@ -146,11 +147,14 @@ export const ProfileInfo = ({ profile }) => {
                     </div>
 
                     <div className={cls.details}>
-                        <span>Год рождения</span>
+                        <span id="profile-birth-year-label">Год рождения</span>
 
                         {isEditing ? (
                             <>
                                 <input disabled={busy}
+                                    aria-labelledby="profile-birth-year-label"
+                                    aria-invalid={Boolean(yearError)}
+                                    aria-describedby={yearError ? "profile-birth-year-error" : undefined}
                                     type="number"
                                     name="birthYear"
                                     value={formData.birthYear}
@@ -161,7 +165,7 @@ export const ProfileInfo = ({ profile }) => {
                                 />
 
                                 {yearError && (
-                                    <div className={cls.error}>
+                                    <div className={cls.error} id="profile-birth-year-error" role="alert">
                                         <AlertCircle size={14} />
                                         <span>{yearError}</span>
                                     </div>
@@ -179,10 +183,11 @@ export const ProfileInfo = ({ profile }) => {
                     </div>
 
                     <div className={cls.details}>
-                        <span>Диагноз</span>
+                        <span id="profile-diagnosis-label">Диагноз</span>
 
                         {isEditing ? (
                             <input disabled={busy}
+                                aria-labelledby="profile-diagnosis-label"
                                 type="text"
                                 name="diagnosis" maxLength={500}
                                 value={formData.diagnosis}

@@ -3,7 +3,7 @@ import NotFound from "./../../assets/img/NotFoundAnimate.svg";
 
 export const NotFoundPage = () => {
     return <section className={cls.notFoundPage}>
-        <img className={cls.img} src={NotFound} alt="not found" />
-        {/* <h2 className={cls.title}>Страница не найдена</h2> */}
+        <h1 className="visuallyHidden">Страница не найдена</h1>
+        <img className={cls.img} src={NotFound} alt="" />
     </section>;
 };

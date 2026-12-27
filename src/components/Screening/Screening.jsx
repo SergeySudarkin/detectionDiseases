@@ -10,7 +10,7 @@ export const Screening = () => {
                     <Link className={cls.quest} to="/screening">Пройти анкету</Link>
                 </div>
                 <p className={cls.desc}>Detection Diseases — платформа для раннего выявления ревматологических заболеваний. Сервис помогает оценить возможные риски с помощью интерактивного скрининга, получить рекомендации по дальнейшим действиям и ознакомиться с информацией о ревматологических заболеваниях. Платформа также предоставляет возможности для пациентов с уже установленным диагнозом.</p>
-                <div className={cls.scroll} aria-label="hero scroll">
+                <div className={cls.scroll} aria-hidden="true">
                     <span className={cls.scrollDown}>Scroll down</span>
                 </div>
             </div>
