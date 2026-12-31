@@ -1,7 +1,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
@@ -17,6 +17,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
+if TYPE_CHECKING:
+    from app.models.screening_session import ScreeningSession
 
 class ScreeningAnswer(Base):
     __tablename__ = "screening_answers"

@@ -1,14 +1,19 @@
 
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, func
+from sqlalchemy import Text, DateTime, ForeignKey, func
 from sqlalchemy.dialects.postgresql import UUID, ENUM
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.models.enums import SessionStatus
 
+if TYPE_CHECKING:
+    from app.models.screening_answer import ScreeningAnswer
+    from app.models.screening_result import ScreeningResult
+    from app.models.user import User
 
 class ScreeningSession(Base):
     __tablename__ = "screening_sessions"
@@ -18,6 +23,8 @@ class ScreeningSession(Base):
         primary_key=True,
         server_default=func.gen_random_uuid(),
     )
+
+    questionnaire_id: Mapped[str] = mapped_column(Text, nullable=False, server_default="rheuma_screening_v1")
 
     session_token: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

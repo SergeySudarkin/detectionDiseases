@@ -1,0 +1,8 @@
+*
+!package*.json
+!index.html
+!vite.config.js
+!eslint.config.js
+!public/
+!src/
+!tests/

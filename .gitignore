@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+tz
+articles
+src/json
+
+graphify-out
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -23,3 +29,11 @@ dist-ssr
 *.sln
 *.sw?
 .editorconfig
+
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+test-results/
+playwright-report/
